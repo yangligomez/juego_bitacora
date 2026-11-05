@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="description" content="Bitácora interactiva en videojuego - Habilidades para la vida, Universidad del Valle">
+<title>Bitácora Interactiva · Habilidades para la vida</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#1b2a4a;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1d;touch-action:none;user-select:none;-webkit-user-select:none}
+  #app{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column}
+  #stage{position:relative;flex:1;min-height:0}
+  canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+  /* HUD */
+  #hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;pointer-events:none;color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.45);font-size:clamp(12px,2.2vw,17px)}
+  #hud .pill{background:rgba(0,0,0,.35);border-radius:999px;padding:5px 12px;white-space:nowrap}
+  #hud .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #hud button{pointer-events:auto;background:rgba(0,0,0,.35);border:0;color:#fff;font-size:18px;border-radius:999px;width:36px;height:36px;cursor:pointer}
+  #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);background:rgba(20,20,40,.88);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;font-size:clamp(13px,2.4vw,18px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;max-width:90%}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* Controles táctiles */
+  #pad{display:none}
+  body.touch #pad{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 16px calc(12px + env(safe-area-inset-bottom));gap:12px}
+  @media (orientation:landscape){ body.touch #pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none} }
+  @media (orientation:portrait){ body.touch #pad{position:relative;height:150px;background:linear-gradient(#3b2a1a,#2a1d12);align-items:center;border-top:4px solid #4caf50} }
+  .pbtn{pointer-events:auto;width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(0,0,0,.35);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;touch-action:none}
+  .pbtn.on{background:rgba(255,200,40,.6)}
+  #pad .left{display:flex;gap:14px}
+  #bJump{width:88px;height:88px;font-size:18px}
+  /* Pantallas y modal */
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,35,.62);z-index:10;padding:12px}
+  .hidden{display:none !important}
+  .card{background:#fffdf5;border-radius:18px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 4px #ffcc33;width:min(600px,94vw);max-height:92%;overflow:auto;padding:clamp(16px,3.5vw,28px);text-align:center;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:text}
+  .card h1{font-size:clamp(22px,5vw,34px);color:#1b2a4a;margin-bottom:6px}
+  .card h2{font-size:clamp(19px,4vw,27px);color:#1b2a4a;margin:4px 0 8px}
+  .card h3{font-size:clamp(18px,3.8vw,24px);color:#c2410c;margin:14px 0 10px}
+  .card p{font-size:clamp(14px,2.9vw,17px);line-height:1.5;margin:8px 0}
+  .card .sub{color:#555;font-size:clamp(12px,2.5vw,15px)}
+  .badge{display:inline-block;background:#1b2a4a;color:#ffcc33;border-radius:999px;padding:4px 12px;font-size:clamp(11px,2.4vw,14px);font-weight:700;letter-spacing:.3px}
+  .quote{font-size:clamp(17px,3.8vw,23px) !important;font-style:italic;color:#222;background:#fff4cc;border-left:6px solid #ffcc33;border-radius:10px;padding:14px 16px;margin:14px 0 !important;text-align:left}
+  .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .btn{border:0;border-radius:14px;padding:12px 26px;font-size:clamp(16px,3.6vw,20px);font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);min-width:120px;color:#fff;background:#1b2a4a}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .btn.si{background:#16a34a}.btn.no{background:#dc2626}.btn.go{background:#f59e0b;color:#1d1d1d}
+  .msgno{background:#fee2e2;border:2px dashed #dc2626;border-radius:12px;padding:10px 14px;text-align:left}
+  .msgsi{background:#dcfce7;border:2px solid #16a34a;border-radius:12px;padding:10px 14px;text-align:left}
+  .list{text-align:left;margin:10px 0;padding-left:0;list-style:none}
+  .list li{font-size:clamp(13px,2.7vw,15px);margin:6px 0;padding-left:26px;position:relative;line-height:1.4}
+  .list li:before{content:"✔";position:absolute;left:4px;color:#16a34a;font-weight:900}
+  .howto{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin:12px 0}
+  .howto div{background:#eef2ff;border-radius:10px;padding:10px;font-size:clamp(12px,2.6vw,14px);line-height:1.4}
+  @media (max-width:520px){.howto{grid-template-columns:1fr}}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .msgwrong{background:#fee2e2;border:3px solid #dc2626;border-radius:12px;padding:10px 14px;text-align:left}
+  .msgwrong .upss{font-weight:900;color:#b91c1c;font-size:clamp(16px,3.6vw,20px)}
+  .btn.retry{background:#dc2626}
+  .list li.no:before{content:"✖";color:#dc2626}
+  .list li .ans{display:inline-block;margin-left:4px;font-weight:800;border-radius:6px;padding:0 6px;font-size:.9em}
+  .list li .ans.si{background:#dcfce7;color:#166534}.list li .ans.no{background:#fee2e2;color:#991b1b}
+  #cheers{position:absolute;left:0;right:0;top:18%;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:5}
+  .cheer{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:900;border-radius:14px;padding:8px 18px;margin:4px;font-size:clamp(13px,2.6vw,19px);box-shadow:0 4px 0 rgba(0,0,0,.25);text-align:center;max-width:92%;animation:cheerUp 2.6s ease-out forwards;border:2px solid #ffcc33}
+  .cheer.ria{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+  @keyframes cheerUp{0%{opacity:0;transform:translateY(20px) scale(.8)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-34px)}}
+  .pbtn small{display:block;font-size:10px;font-weight:700;line-height:1}
+  .pbtn{flex-direction:column}
+  kbd{background:#1b2a4a;color:#fff;border-radius:5px;padding:1px 6px;font-size:.9em}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="hud" class="hidden">
+      <span class="pill grow" id="hLevel">Nivel 1</span>
+      <span class="pill" id="hBlocks">❓ 0/3</span>
+      <span class="pill" id="hGoal">🔒 Meta</span>
+      <button id="bSound" title="Sonido">🔊</button>
+      <button id="bFull" title="Pantalla completa">⛶</button>
+    </div>
+    <div id="toast"></div>
+    <div id="cheers"></div>
+
+    <!-- Pantallas (título, fin de nivel, final) -->
+    <div id="screen" class="overlay"><div class="card" id="screenCard"></div></div>
+
+    <!-- Ventana de reflexión -->
+    <div id="modal" class="overlay hidden">
+      <div class="card" id="modalCard">
+        <span class="badge" id="mBadge"></span>
+        <p class="quote" id="mText"></p>
+        <div id="mAsk">
+          <h3 id="mQuestion"></h3>
+          <div class="btns">
+            <button class="btn si" id="bSi">Sí</button>
+            <button class="btn no" id="bNo">No</button>
+          </div>
+        </div>
+        <div id="mDone" class="hidden">
+          <div class="msgsi"><p id="mSiText"></p></div>
+          <div class="btns" style="margin-top:12px"><button class="btn go" id="bCont">Continuar ▶</button></div>
+        </div>
+        <div id="mWrong" class="hidden">
+          <div class="msgwrong"><p class="upss" id="mUpss"></p><p id="mWrongText"></p></div>
+          <div class="btns" style="margin-top:12px"><button class="btn retry" id="bRetry">↺ Comenzar de nuevo</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="pad">
+    <div class="left">
+      <div class="pbtn" id="bLeft">◀<small>frenar</small></div>
+      <div class="pbtn" id="bRight">▶<small>acelerar</small></div>
+    </div>
+    <div class="pbtn" id="bJump">SALTAR</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN EDITABLE DE LA BITÁCORA
+   ---------------------------------------------------------------------
+   Aquí están TODOS los textos del juego. Puedes cambiarlos libremente.
+   Cada nivel tiene 5 bloques "?" (5 afirmaciones), en el orden en que
+   aparecen de izquierda a derecha. Para cada afirmación:
+   - "texto":      la afirmación que aparece al golpear el bloque "?".
+   - "real":       true  -> la respuesta correcta es "Sí" (es real)
+                   false -> la respuesta correcta es "No" (es una trampa)
+   - "correcto":   mensaje cuando el jugador responde bien.
+   - "incorrecto": explicación de por qué la respuesta estuvo mal
+                   (después el nivel vuelve a empezar).
+   Usa comillas dobles "..." y no borres las comas entre elementos.
+   ===================================================================== */
+const CONFIG = {
+  curso: "Habilidades para la vida: Descubriendo el potencial del ser emocional, afectivo, cognitivo y social",
+  universidad: "Universidad del Valle",
+  autor: "Yang Li Gómez Uribe",          // <- escribe aquí tu nombre
+  tituloJuego: "Bitácora Interactiva: La carrera del ser",
+  pregunta: "¿Es esto real?",
+
+  /* Mensaje cuando la respuesta es incorrecta (el nivel se reinicia) */
+  mensajeError: "Upss, a esta respuesta le falta algo, está mal. ¡Comienza de nuevo!",
+  botonReiniciar: "↺ Comenzar de nuevo el nivel",
+
+  /* Mensajes flotantes al superar obstáculos (se elige uno al azar) */
+  celebraValla: [
+    "¡Excelente! Pasaste muy bien la valla, ¡eso es de campeones! 🏅",
+    "¡Qué salto! Superaste la valla como todo un atleta 💪",
+    "¡Bravo! Esa valla no fue obstáculo para ti 🔥",
+    "¡Muy bien! Técnica de campeón sobre la valla 🏃"
+  ],
+  celebraRia: [
+    "¡Excelente! Pasaste muy bien la ría, ¡eso es de campeones! 🏅",
+    "¡Increíble! Volaste sobre la ría sin mojarte 💦",
+    "¡Bravo! Ría superada como en los Olímpicos 🌊",
+    "¡Qué potencia! Pasaste la ría como un campeón de obstáculos 💪"
+  ],
+  mensajeAgua: "¡Al agua! 💦 Tranquilo, vuelve a intentarlo: salta justo antes de la barrera.",
+
+  niveles: [
+    /* ---------------- NIVEL 1: EMOCIONAL Y AFECTIVO ---------------- */
+    {
+      nombre: "Nivel 1 · Mi mundo interior",
+      dimension: "Dimensión emocional y afectiva",
+      reflexiones: [
+        {
+          tema: "Autoconocimiento",
+          texto: "En cada clase aprendí a reconocer mis emociones y a ponerles nombre, en lugar de ignorarlas o esconderlas.",
+          real: true,
+          correcto: "¡Así es! Conocerte es el primer paso para crecer: lo que se reconoce y se nombra, se puede gestionar.",
+          incorrecto: "Esta afirmación sí es real: reconocer lo que sientes (alegría, miedo, rabia, tristeza) te ayuda a entenderte y a decidir cómo actuar. Es la base del autoconocimiento que trabajamos en el curso."
+        },
+        {
+          tema: "Manejo de la ira",
+          texto: "Cuando me enojo, lo mejor es gritar para desahogarme, sin importar a quién afecte.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. La rabia es válida, pero gritar sin control lastima a otros. Lo sano es hacer una pausa y expresar lo que siento con respeto.",
+          incorrecto: "Esta afirmación es una trampa: desahogarse gritando sin importar a quién afecta daña las relaciones y no resuelve el problema. Manejar las emociones es reconocer la rabia, respirar y expresarla con respeto."
+        },
+        {
+          tema: "Manejo de las emociones",
+          texto: "Aprendí que puedo manejar mis emociones: respirar, hacer una pausa y pensar antes de reaccionar cuando algo me molesta.",
+          real: true,
+          correcto: "¡Muy bien! Regular las emociones no es reprimirlas, es expresarlas de forma sana y en el momento adecuado.",
+          incorrecto: "Esta afirmación sí es real: hacer una pausa y respirar antes de reaccionar evita conflictos y decisiones de las que luego nos arrepentimos. Es una de las herramientas clave del curso."
+        },
+        {
+          tema: "Empatía",
+          texto: "Desarrollé empatía: aprendí a ponerme en el lugar de mis compañeros y a escucharlos sin juzgar.",
+          real: true,
+          correcto: "¡Exacto! La empatía crea relaciones de confianza y nos hace más humanos.",
+          incorrecto: "Esta afirmación sí es real: comprender lo que siente el otro, aunque no pensemos igual, fortalece la convivencia. La empatía es una habilidad afectiva fundamental."
+        },
+        {
+          tema: "Expresión emocional",
+          texto: "Aprendí que mostrar mis emociones es una señal de debilidad, por eso es mejor guardármelas siempre.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Expresar las emociones de forma adecuada es una fortaleza: nos permite pedir apoyo y conectar con los demás.",
+          incorrecto: "Esta afirmación es una trampa: guardarse siempre las emociones genera estrés y malestar. Mostrar lo que sentimos, de forma asertiva, es señal de madurez emocional, no de debilidad."
+        }
+      ],
+      conclusionTitulo: "¡Excelente!",
+      conclusionCorta: "Demostraste saber de habilidades blandas al saber responder ciertas situaciones de tu mundo emocional y afectivo.",
+      explicacion: "La dimensión emocional y afectiva es la base de las habilidades para la vida. El autoconocimiento nos permite identificar quiénes somos, qué sentimos y qué necesitamos; el manejo de las emociones nos ayuda a expresar lo que sentimos de forma sana, sin hacernos daño ni lastimar a otros; y la empatía nos conecta con los demás, permitiéndonos comprender sus sentimientos y puntos de vista. También aprendimos a reconocer ideas equivocadas, como creer que gritar es la mejor forma de desahogarse o que mostrar las emociones es debilidad. Cuando reconozco mis emociones y las regulo, tomo mejores decisiones, me relaciono mejor y cuido mi bienestar y el de quienes me rodean."
+    },
+
+    /* ---------------------- NIVEL 2: COGNITIVO ---------------------- */
+    {
+      nombre: "Nivel 2 · Mente en movimiento",
+      dimension: "Dimensión cognitiva",
+      reflexiones: [
+        {
+          tema: "Información y redes sociales",
+          texto: "Si una información aparece en redes sociales y mucha gente la comparte, seguro es verdad.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Que algo sea popular no lo hace cierto: siempre hay que verificar la fuente y buscar evidencias.",
+          incorrecto: "Esta afirmación es una trampa: muchas noticias falsas se vuelven virales. El pensamiento crítico nos enseña a verificar la fuente, contrastar la información y no creer algo solo porque muchos lo comparten."
+        },
+        {
+          tema: "Pensamiento crítico",
+          texto: "Aprendí a pensar críticamente: a cuestionar la información, buscar evidencias y no quedarme solo con la primera opinión.",
+          real: true,
+          correcto: "¡Correcto! El pensamiento crítico te protege de la desinformación y te da criterio propio.",
+          incorrecto: "Esta afirmación sí es real: analizar antes de creer o compartir algo es una habilidad clave que desarrollamos en el curso. Cuestionar y buscar evidencias nos da criterio propio."
+        },
+        {
+          tema: "Toma de decisiones",
+          texto: "Aprendí que tomar buenas decisiones implica analizar mis opciones, prever las consecuencias y asumir la responsabilidad de lo que elijo.",
+          real: true,
+          correcto: "¡Muy bien! Decidir de forma consciente te acerca a tus metas y a tu proyecto de vida.",
+          incorrecto: "Esta afirmación sí es real: pensar en las alternativas y en sus consecuencias nos ayuda a elegir mejor y a hacernos responsables de nuestras decisiones."
+        },
+        {
+          tema: "Resolución de problemas",
+          texto: "Cuando tengo un problema, lo mejor es esperar a que se resuelva solo, sin pensar en alternativas.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Los problemas se enfrentan: se identifican, se buscan alternativas y se elige la mejor.",
+          incorrecto: "Esta afirmación es una trampa: evitar los problemas casi siempre los hace más grandes. Resolver problemas implica identificarlos, proponer alternativas, evaluarlas y actuar."
+        },
+        {
+          tema: "Creatividad",
+          texto: "Descubrí que los problemas se resuelven mejor con creatividad: buscando varias soluciones y viendo los errores como oportunidades para aprender.",
+          real: true,
+          correcto: "¡Así se hace! Una mente creativa convierte los obstáculos en caminos nuevos.",
+          incorrecto: "Esta afirmación sí es real: equivocarse es parte de aprender, y buscar más de una solución nos permite encontrar salidas que antes no veíamos. Eso es pensamiento creativo."
+        }
+      ],
+      conclusionTitulo: "¡Excelente!",
+      conclusionCorta: "Demostraste saber de habilidades blandas: piensas antes de actuar y usas tu mente para crecer.",
+      explicacion: "La dimensión cognitiva tiene que ver con la forma en que pensamos, aprendemos y decidimos. El pensamiento crítico nos permite analizar la información con criterio propio y no creer algo solo porque es popular; la toma de decisiones nos invita a evaluar alternativas y consecuencias de manera responsable; la resolución de problemas nos enseña a enfrentar las dificultades en lugar de evitarlas; y el pensamiento creativo nos impulsa a encontrar soluciones nuevas. Estas habilidades me preparan para los retos académicos, profesionales y personales, y me ayudan a construir un proyecto de vida con sentido."
+    },
+
+    /* ----------------------- NIVEL 3: SOCIAL ------------------------ */
+    {
+      nombre: "Nivel 3 · Juntos llegamos más lejos",
+      dimension: "Dimensión social",
+      reflexiones: [
+        {
+          tema: "Valorar el entorno y a los compañeros",
+          texto: "En cada clase aprendí a valorar mi entorno y a mis compañeros.",
+          real: true,
+          correcto: "¡Qué bien! Reconocer el valor de quienes nos rodean y de nuestro entorno nos hace crecer como comunidad.",
+          incorrecto: "Esta afirmación sí es real: cada compañero aportó ideas, experiencias y apoyo, y el entorno en el que aprendemos también nos forma. Valorarlos es parte de crecer en lo social."
+        },
+        {
+          tema: "Asertividad",
+          texto: "Ser asertivo significa imponer siempre mi opinión, aunque tenga que pasar por encima de los demás.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Eso sería agresividad. La asertividad es expresar lo que pienso con respeto, sin pasar por encima de nadie.",
+          incorrecto: "Esta afirmación es una trampa: imponer la opinión sobre los demás es una conducta agresiva. Ser asertivo es defender mis ideas con claridad y respeto, escuchando también a los otros."
+        },
+        {
+          tema: "Comunicación asertiva",
+          texto: "Aprendí a comunicarme de forma asertiva: expresar lo que pienso y siento con respeto, sin agredir y sin quedarme callado.",
+          real: true,
+          correcto: "¡Exacto! La asertividad es el equilibrio entre defender tus ideas y respetar las de los demás.",
+          incorrecto: "Esta afirmación sí es real: comunicarse bien es expresar lo que pienso y siento con respeto, y también escuchar. Es la comunicación asertiva que practicamos en el curso."
+        },
+        {
+          tema: "Trabajo en equipo",
+          texto: "En un trabajo en equipo es mejor hacerlo todo yo solo, porque así evito conflictos con mis compañeros.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Trabajar en equipo es sumar talentos; los conflictos se resuelven dialogando, no aislándose.",
+          incorrecto: "Esta afirmación es una trampa: hacerlo todo solo desaprovecha lo que cada persona puede aportar. Los conflictos son normales en un equipo y se manejan con diálogo y acuerdos."
+        },
+        {
+          tema: "Manejo de conflictos",
+          texto: "Comprendí que trabajando en equipo y resolviendo los conflictos con diálogo logramos más de lo que lograríamos solos.",
+          real: true,
+          correcto: "¡Muy bien! Los desacuerdos, bien manejados, se convierten en acuerdos y en mejores resultados para todos.",
+          incorrecto: "Esta afirmación sí es real: en un equipo cada persona aporta algo distinto, y dialogar para resolver los conflictos nos lleva a mejores resultados que trabajar solos."
+        }
+      ],
+      conclusionTitulo: "¡Excelente!",
+      conclusionCorta: "Demostraste saber de habilidades blandas: sabes convivir, comunicarte y construir con los demás.",
+      explicacion: "La dimensión social nos recuerda que no crecemos solos. La comunicación asertiva me permite expresar mis ideas y sentimientos con claridad y respeto, sin confundirla con imponer mi opinión; el trabajo en equipo me enseña que cada persona aporta algo valioso y que no se trata de hacerlo todo solo; el manejo de conflictos me ayuda a transformar los desacuerdos en oportunidades de diálogo; y valorar mi entorno y a mis compañeros me hace más consciente de la importancia de la convivencia, la diversidad y el cuidado mutuo. Estas habilidades fortalecen las relaciones y construyen comunidad dentro y fuera de la universidad."
+    }
+  ],
+
+  /* --------------------------- PANTALLA FINAL --------------------------- */
+  final: {
+    titulo: "¡Bitácora completada! 🏆",
+    texto: "Recorriste las dimensiones del ser: emocional, afectiva, cognitiva y social. Este juego es mi bitácora del curso: cada bloque guarda un aprendizaje que hoy hace parte de mí.",
+    explicacion: "Las habilidades para la vida no se aprenden de memoria: se practican todos los días, al reconocer lo que siento, al pensar antes de decidir, al escuchar a otros y al trabajar juntos por un objetivo común. También aprendí a distinguir las ideas equivocadas que a veces escuchamos. Como en una carrera de obstáculos, el progreso llega paso a paso y con constancia, y cada valla y cada ría superada me hacen más fuerte. Me llevo el compromiso de seguir descubriendo mi potencial y de aportar lo mejor de mí a mi entorno y a mis compañeros."
+  }
+};
+/* ======================= FIN DE LA CONFIGURACIÓN ======================= */
+
+
+/* =====================================================================
+   MOTOR DEL JUEGO (no es necesario editar debajo de esta línea)
+   ===================================================================== */
+(() => {
+"use strict";
+const T = 16, ROWS = 15, WORLD_H = ROWS * T;
+const $ = id => document.getElementById(id);
+const canvas = $("c"), ctx = canvas.getContext("2d");
+const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
+if (isTouch) document.body.classList.add("touch");
+
+/* ---------- Diseño de niveles ---------- */
+// Las 5 posiciones de "blocks" van en el mismo orden que las 5 reflexiones del nivel.
+// hurdles = vallas; rias = [x de la barrera, ancho del agua]
+const LEVEL_SPECS = [
+  { width: 150, theme: 0,
+    gaps: [],
+    bricks: [[11,9,1],[13,9,1],[29,9,1],[31,9,1],[73,9,1],[75,9,1]],
+    blocks: [[12,9],[30,9],[52,9],[74,9],[100,9]],
+    hurdles: [21,41,87],
+    rias: [[62,2],[114,2]],
+    stairs: [[128,1],[129,2],[130,3],[131,3]],
+    goal: 138 },
+  { width: 165, theme: 1,
+    gaps: [],
+    bricks: [[11,9,1],[13,9,1],[49,9,7],[79,9,1],[81,9,1]],
+    blocks: [[12,9],[32,9],[52,5],[80,9],[108,9]],
+    stones: [[47,1],[48,2]],
+    hurdles: [23,92],
+    rias: [[39,2],[66,2],[120,2]],
+    stairs: [[135,1],[136,2],[137,3],[138,4],[139,4]],
+    goal: 146 },
+  { width: 175, theme: 2,
+    gaps: [],
+    bricks: [[11,9,1],[13,9,1],[31,10,7],[57,9,1],[59,9,1],[117,9,1],[119,9,1]],
+    blocks: [[12,9],[34,6],[58,9],[84,9],[118,9]],
+    hurdles: [22,70,104,130],
+    rias: [[45,2],[94,2],[140,2]],
+    stairs: [[150,1],[151,2],[152,3],[153,3]],
+    goal: 160 }
+];
+const THEMES = [
+  { sky:["#6ec6ff","#bfe8ff"], far:"#7aa7c7", near:"#5cb85c", near2:"#4a9d4a" },
+  { sky:["#ff9a5a","#ffd69a"], far:"#a0607a", near:"#6aa84f", near2:"#55903d" },
+  { sky:["#5b4b9a","#e79ac0"], far:"#3e3470", near:"#3f8f6b", near2:"#2f7457" }
+];
+
+function buildLevel(i) {
+  const s = LEVEL_SPECS[i];
+  const tiles = [];
+  for (let y = 0; y < ROWS; y++) tiles.push(new Array(s.width).fill("."));
+  for (let x = 0; x < s.width; x++) { tiles[13][x] = "G"; tiles[14][x] = "G"; }
+  (s.gaps||[]).forEach(([gx,len]) => { for (let x=gx;x<gx+len;x++){tiles[13][x]=".";tiles[14][x]=".";} });
+  (s.bricks||[]).forEach(([bx,by,len]) => { for (let x=bx;x<bx+len;x++) tiles[by][x]="B"; });
+  const obstacles = [];
+  (s.hurdles||[]).forEach(hx => { tiles[12][hx] = "H"; obstacles.push({type:"valla", x0:hx, x1:hx+1, done:false}); });
+  (s.rias||[]).forEach(([rx,len]) => { tiles[12][rx] = "R"; for (let x=rx+1;x<=rx+len;x++){ tiles[13][x]="W"; tiles[14][x]="W"; }
+    obstacles.push({type:"ria", x0:rx, x1:rx+len+1, done:false, respawn:(rx-3)*T}); });
+  [...(s.stairs||[]),...(s.stones||[])].forEach(([sx,h]) => { for (let k=0;k<h;k++) tiles[12-k][sx]="S"; });
+  const blocks = s.blocks.map(([bx,by],idx) => { tiles[by][bx]="Q"; return {tx:bx,ty:by,idx,used:false,bump:0}; });
+  // decoración
+  const decor = [];
+  for (let x = 3; x < s.width - 4; x += 5 + ((x*7)%4)) {
+    if (tiles[13][x]==="G" && tiles[12][x]==="." && tiles[13][x+1]==="G") decor.push({x, kind:(x*13)%3});
+  }
+  return { w:s.width, tiles, blocks, goal:s.goal, theme:THEMES[s.theme], decor, answered:0, obstacles };
+}
+
+/* ---------- Sprites de pixel art (corredor original) ---------- */
+const PAL = { h:"#3b2314", b:"#e53935", s:"#f1c27d", e:"#1a1a1a", o:"#ff7a00", w:"#ffffff", d:"#1e3a8a", g:"#39ff14", k:"#222" };
+const HEAD = [
+  "....hhhhh...",
+  "...hhhhhhh..",
+  "..bbbbbbbbb.",
+  "...hsssesss.",
+  "...hssssss..",
+  "....sssss...",
+];
+const BODY_A = [ // brazos al lado
+  "...oooooo...",
+  "..soooowoo..",
+  "..sooowwoos.",
+  "..soooooos..",
+  "...oooooo...",
+];
+const BODY_RUN = [ // brazos en movimiento
+  "...oooooo.s.",
+  "..oooowoooss",
+  ".ssooowwoo..",
+  "ss.ooooooo..",
+  "...oooooo...",
+];
+const LEGS = {
+  idle: ["...dddddd...","...dddddd...","...ss..ss...","...ss..ss...","...ss..ss...","..ggg..ggg..","..wwg..wwgg."],
+  run1: ["...dddddd...","..ddd..ddd..",".ss.....ss..","ss.......ss.","gg.......ss.","g........ggg","..........ww"],
+  run2: ["...dddddd...","....dddd....","....ssss....","....s.ss....","...ss..s....","..ggg.ggg...","..www.www..."],
+  jump: ["...dddddd...","..ddd..ddd..",".ss.....ss..",".ss......ss.","ggs.......gg","gg........gw","............"]
+};
+function makeSprite(rows) {
+  const c = document.createElement("canvas"); c.width = 12; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((r,y) => [...r].forEach((ch,x) => { if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(x,y,1,1); } }));
+  return c;
+}
+const SPR = {
+  idle: makeSprite([...HEAD,...BODY_A,...LEGS.idle]),
+  run1: makeSprite([...HEAD,...BODY_RUN,...LEGS.run1]),
+  run2: makeSprite([...HEAD,...BODY_A,...LEGS.run2]),
+  jump: makeSprite([...HEAD,...BODY_RUN,...LEGS.jump])
+};
+
+/* ---------- Tiles pre-renderizados ---------- */
+function tileCanvas(draw) { const c=document.createElement("canvas"); c.width=T; c.height=T; draw(c.getContext("2d")); return c; }
+function r(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h);}
+const TILE = {
+  groundTop: tileCanvas(g=>{ r(g,"#8a5a2b",0,0,16,16); r(g,"#6d4520",3,8,2,2); r(g,"#6d4520",11,12,2,2); r(g,"#a06a35",8,6,1,1); r(g,"#4caf50",0,0,16,4); r(g,"#2e7d32",0,4,16,1); r(g,"#7bd67f",2,0,3,1); r(g,"#7bd67f",10,1,3,1); }),
+  ground: tileCanvas(g=>{ r(g,"#8a5a2b",0,0,16,16); r(g,"#6d4520",2,3,2,2); r(g,"#6d4520",10,9,2,2); r(g,"#a06a35",6,13,1,1); r(g,"#a06a35",13,4,1,1); }),
+  brick: tileCanvas(g=>{ r(g,"#6e2c12",0,0,16,16); r(g,"#c0602f",0,0,7,7); r(g,"#c0602f",8,0,8,7); r(g,"#c0602f",0,8,3,7); r(g,"#c0602f",4,8,8,7); r(g,"#c0602f",13,8,3,7); r(g,"#e08a55",0,0,7,1); r(g,"#e08a55",8,0,8,1); r(g,"#e08a55",4,8,8,1); }),
+  stone: tileCanvas(g=>{ r(g,"#5f6b78",0,0,16,16); r(g,"#94a3b3",1,1,14,14); r(g,"#c4d0dc",1,1,14,2); r(g,"#6f7c8a",1,13,14,2); r(g,"#7d8a98",5,6,3,2); }),
+  used: tileCanvas(g=>{ r(g,"#4a3423",0,0,16,16); r(g,"#8b6b4a",1,1,14,14); r(g,"#4a3423",3,3,1,1); r(g,"#4a3423",12,3,1,1); r(g,"#4a3423",3,12,1,1); r(g,"#4a3423",12,12,1,1); r(g,"#16a34a",6,6,4,4); }),
+  hurdle: tileCanvas(g=>{ r(g,"#333",2,6,2,10); r(g,"#333",12,6,2,10); r(g,"#333",0,14,6,2); r(g,"#333",10,14,6,2); r(g,"#fff",0,3,16,4); r(g,"#e53935",3,3,3,4); r(g,"#e53935",10,3,3,4); r(g,"#555",0,7,16,1); })
+};
+TILE.ria = tileCanvas(g=>{ r(g,"#1a1a1a",1,4,3,12); r(g,"#1a1a1a",12,4,3,12); r(g,"#0f0f0f",0,14,16,2); for(let i=0;i<4;i++){ r(g, i%2?"#111":"#f5f5f5", i*4,1,4,5); } r(g,"#6d4520",0,6,16,1); });
+TILE.waterTop = [0,1,2,3].map(f => tileCanvas(g=>{ r(g,"#1e88e5",0,4,16,12); r(g,"#64b5f6",0,4,16,2); for(let x=0;x<16;x+=4){ r(g,"#e3f2fd",(x+f)%16,4,2,1); } r(g,"#1565c0",0,12,16,4); }));
+TILE.water = tileCanvas(g=>{ r(g,"#1565c0",0,0,16,16); r(g,"#0d47a1",3,6,4,1); r(g,"#0d47a1",10,11,4,1); });
+const QMARK = [".xxxx.","xx..xx","....xx","...xx.","..xx..","..xx..","......","..xx.."];
+function makeQ(shade) { return tileCanvas(g=>{ r(g,"#7a4a00",0,0,16,16); r(g,shade,1,1,14,14); r(g,"#fff3b0",1,1,14,1); r(g,"#b77800",1,14,14,1);
+  r(g,"#7a4a00",2,2,1,1); r(g,"#7a4a00",13,2,1,1); r(g,"#7a4a00",2,13,1,1); r(g,"#7a4a00",13,13,1,1);
+  QMARK.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==="x"){ r(g,"#7a4a00",5+x+1,4+y+1,1,1); r(g,"#ffffff",5+x,4+y,1,1);} })); }); }
+const QTILES = [makeQ("#ffc400"), makeQ("#ffd54a"), makeQ("#ffe27a"), makeQ("#ffd54a")];
+
+/* ---------- Audio sencillo ---------- */
+let actx = null, soundOn = true;
+function beep(freqs, dur=0.09, type="square", vol=0.06) {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    let t = actx.currentTime;
+    freqs.forEach(f => { const o=actx.createOscillator(), gn=actx.createGain(); o.type=type; o.frequency.value=f; gn.gain.setValueAtTime(vol,t); gn.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t+dur); t+=dur*0.9; });
+  } catch(e) {}
+}
+let noiseBuf = null;
+function getNoise() { if (!noiseBuf) { noiseBuf = actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; } return noiseBuf; }
+// Ovación sintetizada: rugido de público + aplausos + "¡wuuu!"
+function crowdCheer(dur = 4) {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t0 = actx.currentTime, out = actx.createGain(); out.gain.value = 0.9; out.connect(actx.destination);
+    // rugido del público (ruido filtrado que crece y se desvanece)
+    [[700,0.7,0.22],[1400,1.2,0.10],[350,0.8,0.12]].forEach(([f,q,v]) => {
+      const src = actx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
+      const bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f*0.8, t0); bp.frequency.linearRampToValueAtTime(f*1.15, t0+1.2);
+      const g = actx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.9);
+      g.gain.setValueAtTime(v, t0+dur*0.55); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      src.connect(bp); bp.connect(g); g.connect(out); src.start(t0, Math.random()); src.stop(t0+dur+0.1);
+    });
+    // aplausos: muchas ráfagas cortas de ruido agudo
+    for (let i=0;i<110;i++) {
+      const t = t0 + 0.15 + Math.random()*(dur-0.6);
+      const src = actx.createBufferSource(); src.buffer = getNoise();
+      const hp = actx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1200 + Math.random()*1800; hp.Q.value = 1.4;
+      const g = actx.createGain(); const v = 0.10 + Math.random()*0.18;
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035 + Math.random()*0.03);
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t, Math.random()*1.5); src.stop(t+0.08);
+    }
+    // "¡wuuu!" de varias voces
+    for (let i=0;i<7;i++) {
+      const t = t0 + 0.2 + Math.random()*(dur*0.6);
+      const o = actx.createOscillator(); o.type = i%2 ? "triangle" : "sine";
+      const f0 = 320 + Math.random()*220, f1 = f0*(1.8+Math.random()*0.5);
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t+0.35); o.frequency.exponentialRampToValueAtTime(f1*0.7, t+1.0);
+      const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 6 + Math.random()*2; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency);
+      const g = actx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t+0.12); g.gain.exponentialRampToValueAtTime(0.0001, t+1.1);
+      o.connect(g); g.connect(out); o.start(t); lfo.start(t); o.stop(t+1.2); lfo.stop(t+1.2);
+    }
+  } catch(e) {}
+}
+const SFX = { jump:()=>beep([480,720],0.06), block:()=>beep([660,990],0.08), si:()=>beep([523,659,784,1046],0.1,"triangle",0.08), no:()=>beep([300,220],0.15,"triangle",0.08), win:()=>beep([523,659,784,659,784,1046],0.12,"triangle",0.08), fall:()=>beep([400,300,200],0.1,"sawtooth",0.04), splash:()=>beep([900,500,250],0.07,"sine",0.06), cheer:()=>beep([784,988],0.07,"triangle",0.05) };
+
+/* ---------- Estado ---------- */
+const G = { state:"title", levelIndex:0, level:null, cam:0, time:0, toastT:0, particles:[], finishT:0, currentBlock:null, cheers:0, cheerLog:[] };
+const P = { x:0, y:0, w:10, h:18, vx:0, vy:0, onGround:false, face:1, coyote:0, jumpBuf:0, anim:0, safeX:32, safeY:0, inv:0 };
+const keys = { left:false, right:false, jump:false };
+window.__game = { G, P, CONFIG };
+
+function startLevel(i) {
+  G.levelIndex = i; G.level = buildLevel(i); G.cam = 0; G.particles = []; G.finishT = 0; G.currentBlock = null;
+  keys.left = keys.right = keys.jump = false; clearPadUI(); $("modal").classList.add("hidden");
+  P.x = 2*T; P.y = 13*T - P.h; P.vx = 0; P.vy = 0; P.face = 1; P.safeX = P.x; P.safeY = P.y;
+  G.state = "play"; hideScreen(); updateHUD(); $("hud").classList.remove("hidden");
+  const L = CONFIG.niveles[i];
+  toast(`${L.nombre}<br><small>${L.dimension}</small>`, 2600);
+}
+function updateHUD() {
+  const L = CONFIG.niveles[G.levelIndex], lv = G.level; if (!lv) return;
+  $("hLevel").textContent = L.nombre;
+  $("hBlocks").textContent = `❓ ${lv.answered}/${lv.blocks.length}`;
+  $("hGoal").textContent = lv.answered >= lv.blocks.length ? "🏁 Meta abierta" : "🔒 Meta";
+}
+let toastTimer = null;
+function toast(html, ms=2000) { const t=$("toast"); t.innerHTML=html; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), ms); }
+
+/* ---------- Física y colisiones ---------- */
+const SOLID = new Set(["G","B","Q","U","S","H","R"]);
+function tileAt(tx,ty){ const lv=G.level; if (ty<0||ty>=ROWS) return "."; if (tx<0||tx>=lv.w) return "S"; return lv.tiles[ty][tx]; }
+function solid(tx,ty){ return SOLID.has(tileAt(tx,ty)); }
+// Carrera automática: trote suave constante; → acelera, ← frena y luego retrocede
+const JOGV=78, FASTV=140, JUMP_BOOST=118, BACKV=-90, ACC=520, AIR=420, GRAV=1500, JUMPV=470, MAXFALL=430;
+
+function update(dt) {
+  const lv = G.level;
+  G.time += dt;
+  lv.blocks.forEach(b => { if (b.bump>0) b.bump = Math.max(0,b.bump-dt*6); });
+  updateParticles(dt);
+  if (G.state === "finishing") {
+    G.finishT += dt; P.vx = Math.max(0, 70 - G.finishT*30); P.face = 1; physics(dt, true);
+    const gx = (lv.goal+1.5)*T;
+    if (G.finishT > 0.7 && G.finishT - dt <= 0.7) confetti(gx, 5*T);
+    if (G.finishT > 1.4 && G.finishT - dt <= 1.4) { confetti(gx-3*T, 4*T); confetti(gx+3*T, 4*T); }
+    if (G.finishT > 3.2) showLevelDone();
+    return;
+  }
+  if (G.state !== "play") return;
+
+  const target = keys.left ? BACKV : (keys.right ? FASTV : JOGV);
+  const a = (P.onGround ? ACC : AIR) * (keys.left && P.vx > 0 ? 1.8 : 1);
+  if (P.vx < target) P.vx = Math.min(target, P.vx + a*dt);
+  else if (P.onGround || keys.left) P.vx = Math.max(target, P.vx - a*dt); // en el aire se conserva el impulso
+  if (P.vx > 5) P.face = 1; else if (P.vx < -5) P.face = -1;
+
+  P.coyote = P.onGround ? 0.09 : Math.max(0, P.coyote-dt);
+  P.jumpBuf = Math.max(0, P.jumpBuf-dt);
+  if (P.jumpBuf>0 && P.coyote>0) { if (P.vx > 20) P.vx = Math.max(P.vx, JUMP_BOOST); P.vy = -JUMPV; P.onGround=false; P.coyote=0; P.jumpBuf=0; SFX.jump(); }
+  physics(dt, false);
+
+  // Meta
+  const gx = lv.goal*T;
+  const unlocked = lv.answered >= lv.blocks.length;
+  if (!unlocked && P.x + P.w > gx + 2) {
+    P.x = gx + 2 - P.w; P.vx = Math.min(0,P.vx);
+    if (G.time - G.toastT > 2.5) { G.toastT = G.time; toast(`🔒 Golpea todos los bloques ❓ y responde las reflexiones (${lv.answered}/${lv.blocks.length}) para abrir la meta`, 2600); SFX.no(); }
+  }
+  if (unlocked && P.x > gx + 1.5*T) { G.state="finishing"; G.finishT=0; SFX.win(); crowdCheer(4.2); confetti(gx+1.5*T, 6*T); toast("🏁 ¡LLEGASTE A LA META! 🎉 ¡El público te ovaciona!", 3000); }
+
+  // Obstáculos superados -> mensaje flotante
+  if (P.onGround) lv.obstacles.forEach(o => { if (!o.done && P.x >= o.x1*T) { o.done = true; celebrate(o.type); } });
+  // Caída en la ría (agua)
+  const cx = Math.floor((P.x+P.w/2)/T);
+  if (tileAt(cx,13) === "W" && P.y + P.h > 13*T + 5) {
+    const o = lv.obstacles.find(o => o.type==="ria" && cx >= o.x0 && cx <= o.x1);
+    splash((cx+0.5)*T, 13*T+4); SFX.splash();
+    P.x = o ? o.respawn : P.safeX; P.y = 13*T - P.h; P.vx = 0; P.vy = 0; P.inv = 1;
+    toast(CONFIG.mensajeAgua, 2200);
+    return;
+  }
+  // Caída a un hueco
+  if (P.y > WORLD_H + 40) {
+    SFX.fall(); P.x = P.safeX; P.y = P.safeY; P.vx = 0; P.vy = 0; P.inv = 1;
+    toast("¡Uy! Levántate e inténtalo de nuevo 💪", 1500);
+  }
+  if (P.inv>0) P.inv -= dt;
+}
+
+function physics(dt, auto) {
+  const lv = G.level;
+  // gravedad (salto variable)
+  let g = GRAV; if (P.vy < 0 && !keys.jump && !auto) g *= 2.3;
+  P.vy = Math.min(MAXFALL, P.vy + g*dt);
+  // eje X
+  P.x += P.vx*dt;
+  if (P.x < 0) { P.x = 0; P.vx = 0; }
+  if (P.x + P.w > lv.w*T) { P.x = lv.w*T - P.w; P.vx = 0; }
+  let top = Math.floor(P.y/T), bot = Math.floor((P.y+P.h-0.01)/T);
+  if (P.vx > 0) { const tx=Math.floor((P.x+P.w)/T); for (let ty=top;ty<=bot;ty++) if (solid(tx,ty)) { P.x = tx*T - P.w; P.vx=0; break; } }
+  else if (P.vx < 0) { const tx=Math.floor(P.x/T); for (let ty=top;ty<=bot;ty++) if (solid(tx,ty)) { P.x = (tx+1)*T; P.vx=0; break; } }
+  // eje Y
+  P.y += P.vy*dt;
+  const l = Math.floor(P.x/T), rr = Math.floor((P.x+P.w-0.01)/T);
+  P.onGround = false;
+  if (P.vy > 0) {
+    const ty = Math.floor((P.y+P.h)/T);
+    for (let tx=l;tx<=rr;tx++) if (solid(tx,ty)) { P.y = ty*T - P.h; P.vy = 0; P.onGround = true; break; }
+  } else if (P.vy < 0) {
+    const ty = Math.floor(P.y/T);
+    let hit = null, best = -1;
+    for (let tx=l;tx<=rr;tx++) if (solid(tx,ty)) {
+      const ov = Math.min(P.x+P.w,(tx+1)*T) - Math.max(P.x,tx*T);
+      if (ov > best) { best = ov; hit = tx; }
+    }
+    if (hit !== null) { P.y = (ty+1)*T; P.vy = 0; if (!auto) hitBlock(hit, ty); }
+  }
+  if (P.onGround && !auto) {
+    // guardar posición segura (con suelo bajo ambos pies)
+    const by = Math.floor((P.y+P.h+1)/T);
+    if (solid(l,by) && solid(rr,by)) { P.safeX = P.x; P.safeY = P.y; }
+  }
+  if (Math.abs(P.vx) > 5 && P.onGround) P.anim += dt*Math.abs(P.vx)/9; 
+}
+
+function hitBlock(tx, ty) {
+  const lv = G.level, t = lv.tiles[ty][tx];
+  if (t === "Q") {
+    const b = lv.blocks.find(b => b.tx===tx && b.ty===ty);
+    if (!b || b.used) return;
+    b.bump = 1; SFX.block(); sparkle((tx+0.5)*T, ty*T);
+    keys.left = keys.right = keys.jump = false; clearPadUI();
+    G.state = "modal"; G.currentBlock = b;
+    setTimeout(() => openModal(b), 220);
+  } else if (t === "B" || t === "U") {
+    const b = lv.blocks.find(b => b.tx===tx && b.ty===ty); if (b) b.bump = 0.6;
+    else { lv.brickBump = {tx,ty,t:1}; }
+    beep([180],0.05,"square",0.04);
+  }
+}
+
+/* ---------- Partículas ---------- */
+function splash(x,y){ for(let i=0;i<22;i++) G.particles.push({x,y,vx:(Math.random()-0.5)*120,vy:-Math.random()*220-60,life:0.8,c:i%2?"#90caf9":"#e3f2fd",s:2}); }
+function celebrate(type) {
+  const list = type === "ria" ? CONFIG.celebraRia : CONFIG.celebraValla;
+  const msg = list[Math.floor(Math.random()*list.length)];
+  G.cheers++; G.cheerLog.push(msg); SFX.cheer();
+  const el = document.createElement("div"); el.className = "cheer " + type; el.textContent = msg;
+  const box = $("cheers"); box.appendChild(el); setTimeout(() => el.remove(), 2700);
+  while (box.children.length > 2) box.firstChild.remove();
+  sparkle(P.x+P.w/2, P.y);
+}
+function confetti(x,y){ const cols=["#ffcc33","#e53935","#16a34a","#3b82f6","#ff7a00","#fff"]; for(let i=0;i<90;i++) G.particles.push({x,y,vx:(Math.random()-0.5)*260,vy:-Math.random()*300-60,life:2+Math.random(),c:cols[i%cols.length],s:2}); }
+function sparkle(x,y){ for(let i=0;i<14;i++) G.particles.push({x,y,vx:(Math.random()-0.5)*140,vy:-Math.random()*160-40,life:0.6,c:i%2?"#fff3b0":"#ffcc33",s:2}); }
+function updateParticles(dt){ G.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt;}); G.particles=G.particles.filter(p=>p.life>0); }
+
+/* ---------- Modal de reflexión ---------- */
+function openModal(b) {
+  const L = CONFIG.niveles[G.levelIndex], R = L.reflexiones[b.idx] || {texto:"(Afirmación sin texto)",real:true,correcto:"",incorrecto:""};
+  $("mBadge").textContent = `${L.dimension} · Bloque ${b.idx+1} de ${G.level.blocks.length}`;
+  $("mText").textContent = "«" + R.texto + "»";
+  $("mQuestion").textContent = CONFIG.pregunta;
+  $("mAsk").classList.remove("hidden"); $("mDone").classList.add("hidden"); $("mWrong").classList.add("hidden");
+  $("modal").classList.remove("hidden");
+  $("modalCard").scrollTop = 0;
+}
+function answer(yes) {
+  const b = G.currentBlock; if (!b || G.state !== "modal" || $("mAsk").classList.contains("hidden")) return;
+  const R = CONFIG.niveles[G.levelIndex].reflexiones[b.idx];
+  const correct = (yes === (R.real !== false));
+  $("mAsk").classList.add("hidden");
+  if (correct) {
+    SFX.si();
+    $("mSiText").textContent = "✅ " + (R.correcto || "¡Muy bien!");
+    $("mDone").classList.remove("hidden");
+    $("bCont").focus();
+  } else {
+    SFX.no();
+    $("mUpss").textContent = "❌ " + CONFIG.mensajeError;
+    $("mWrongText").textContent = R.incorrecto || "";
+    $("bRetry").textContent = CONFIG.botonReiniciar;
+    $("mWrong").classList.remove("hidden");
+    const c = $("modalCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+    $("bRetry").focus();
+  }
+}
+function restartLevel() { $("modal").classList.add("hidden"); startLevel(G.levelIndex); }
+function closeModal() {
+  const b = G.currentBlock, lv = G.level; if (!b) return;
+  b.used = true; lv.tiles[b.ty][b.tx] = "U"; lv.answered++;
+  G.currentBlock = null; $("modal").classList.add("hidden"); G.state = "play"; updateHUD();
+  sparkle((b.tx+0.5)*T, b.ty*T);
+  if (lv.answered >= lv.blocks.length) { toast("🏁 ¡Meta desbloqueada! Corre hacia la meta ➡", 2600); SFX.win(); }
+  else toast(`¡Bien! Te faltan ${lv.blocks.length - lv.answered} bloque(s) ❓`, 1600);
+}
+$("bSi").addEventListener("click", () => answer(true));
+$("bNo").addEventListener("click", () => answer(false));
+$("bCont").addEventListener("click", closeModal);
+$("bRetry").addEventListener("click", restartLevel);
+
+/* ---------- Pantallas ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function showScreen(html, btnId, fn) {
+  $("screenCard").innerHTML = html; $("screen").classList.remove("hidden"); $("screenCard").scrollTop = 0;
+  if (btnId) { const b=$(btnId); b.addEventListener("click", fn); setTimeout(()=>b.focus(),50); }
+}
+function hideScreen(){ $("screen").classList.add("hidden"); }
+function showTitle() {
+  G.state = "title"; $("hud").classList.add("hidden");
+  const portrait = innerHeight > innerWidth && isTouch;
+  showScreen(`
+    <span class="badge">${esc(CONFIG.universidad)} · Trabajo final</span>
+    <h1>🏃 ${esc(CONFIG.tituloJuego)}</h1>
+    <p class="sub"><b>${esc(CONFIG.curso)}</b></p>
+    ${CONFIG.autor ? `<p class="sub">Autor(a): ${esc(CONFIG.autor)}</p>` : ""}
+    <p>Nuestro corredor avanza solo, como en una carrera de obstáculos: salta las <b>vallas</b> y las <b>rías</b> 💦. Golpea desde abajo cada bloque <b>❓</b> y responde <b>${esc(CONFIG.pregunta)}</b> Ojo: algunas afirmaciones son reales y otras son trampas. Si te equivocas, ¡el nivel comienza de nuevo! La meta 🏁 se abre cuando respondas bien los 5 bloques del nivel.</p>
+    <div class="howto">
+      <div>💻 <b>Computador</b><br><kbd>→</kbd>/<kbd>D</kbd> acelerar · <kbd>←</kbd>/<kbd>A</kbd> frenar (mantén para retroceder)<br><kbd>Espacio</kbd>, <kbd>↑</kbd> o <kbd>W</kbd> para saltar</div>
+      <div>📱 <b>Celular</b><br>▶ acelerar · ◀ frenar o retroceder · <b>SALTAR</b> para saltar.${portrait ? "<br>Tip: gira el teléfono para ver más del nivel." : ""}</div>
+    </div>
+    <p class="sub">Nivel 1: emocional y afectivo · Nivel 2: cognitivo · Nivel 3: social</p>
+    <div class="btns"><button class="btn go" id="bStart">▶ Comenzar</button></div>`, "bStart", () => { beep([1],0.01); startLevel(0); });
+}
+function showLevelDone() {
+  G.state = "levelDone"; $("hud").classList.add("hidden");
+  const i = G.levelIndex, L = CONFIG.niveles[i], last = i === CONFIG.niveles.length-1;
+  showScreen(`
+    <span class="badge">${esc(L.nombre)} · completado</span>
+    <h1>${esc(L.conclusionTitulo)} 🎉</h1>
+    <h2>${esc(L.conclusionCorta)}</h2>
+    <p style="text-align:left">${esc(L.explicacion)}</p>
+    <p class="sub" style="text-align:left;margin-top:12px"><b>Las afirmaciones de este nivel y su respuesta correcta:</b></p>
+    <ul class="list">${L.reflexiones.map(r=>{ const real = r.real !== false; return `<li class="${real?"si":"no"}">«${esc(r.texto)}» <span class="ans ${real?"si":"no"}">${real?"Sí, es real":"No, no es real"}</span></li>`; }).join("")}</ul>
+    <div class="btns"><button class="btn go" id="bNext">${last ? "Ver conclusión final 🏆" : "Siguiente nivel ▶"}</button></div>`,
+    "bNext", () => last ? showFinal() : startLevel(i+1));
+}
+function showFinal() {
+  G.state = "final"; $("hud").classList.add("hidden");
+  showScreen(`
+    <span class="badge">${esc(CONFIG.curso)}</span>
+    <h1>${esc(CONFIG.final.titulo)}</h1>
+    <h2>${esc(CONFIG.final.texto)}</h2>
+    <p style="text-align:left">${esc(CONFIG.final.explicacion)}</p>
+    <ul class="list">${CONFIG.niveles.map(L=>`<li><b>${esc(L.dimension)}:</b> ${L.reflexiones.filter(r=>r.real!==false).map(r=>esc(r.tema||"")).join(", ")}</li>`).join("")}</ul>
+    ${CONFIG.autor ? `<p class="sub">${esc(CONFIG.autor)} · ${esc(CONFIG.universidad)}</p>` : ""}
+    <div class="btns"><button class="btn go" id="bAgain">🔁 Jugar de nuevo</button></div>`, "bAgain", () => startLevel(0));
+  confetti(G.cam + 200, 60);
+}
+
+/* ---------- Dibujo ---------- */
+let VW = 0, VH = 0, DPR = 1, SCALE = 1, OFFY = 0;
+function resize() {
+  const st = $("stage");
+  VW = st.clientWidth; VH = st.clientHeight; DPR = Math.min(window.devicePixelRatio||1, 3);
+  canvas.width = Math.round(VW*DPR); canvas.height = Math.round(VH*DPR);
+  SCALE = Math.min(VH / WORLD_H, VW / (12*T));
+  if (VW / SCALE > 46*T) SCALE = VW / (46*T); // pantallas muy anchas
+  OFFY = VH - WORLD_H*SCALE;
+}
+addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(resize, 200));
+
+function drawBackground(lv, viewW) {
+  const th = lv ? lv.theme : THEMES[0];
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const gr = ctx.createLinearGradient(0,0,0,VH); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
+  ctx.fillStyle = gr; ctx.fillRect(0,0,VW,VH);
+  const S = SCALE*DPR, cam = G.cam;
+  ctx.setTransform(S,0,0,S,0,OFFY*DPR);
+  const topY = -OFFY/SCALE;
+  // sol / luna
+  ctx.fillStyle = "rgba(255,255,230,.85)"; ctx.beginPath(); ctx.arc(viewW*0.8, Math.max(topY+30, 34), 14, 0, 7); ctx.fill();
+  // nubes
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  for (let i=0;i<14;i++) { const cx = ((i*157 - cam*0.25 + G.time*4) % (viewW+400) + viewW+400) % (viewW+400) - 100; const cy = 24 + (i*37)%60 + Math.min(0,topY*0.5);
+    ctx.beginPath(); ctx.arc(cx,cy,9,0,7); ctx.arc(cx+11,cy-4,11,0,7); ctx.arc(cx+24,cy,9,0,7); ctx.fill(); }
+  // montañas lejanas (Farallones)
+  ctx.fillStyle = th.far; ctx.beginPath(); ctx.moveTo(0, WORLD_H);
+  for (let x=0; x<=viewW+20; x+=8) { const wx = x + cam*0.2; const h = 70 + 30*Math.sin(wx*0.013) + 18*Math.sin(wx*0.037+1); ctx.lineTo(x, 13*T - h); }
+  ctx.lineTo(viewW+20, WORLD_H); ctx.fill();
+  // colinas cercanas
+  [[th.near2,0.45,40,0.021],[th.near,0.6,26,0.03]].forEach(([c,par,hh,f]) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, WORLD_H);
+    for (let x=0; x<=viewW+20; x+=6) { const wx = x + cam*par; ctx.lineTo(x, 13*T - hh - 14*Math.sin(wx*f) ); }
+    ctx.lineTo(viewW+20, WORLD_H); ctx.fill();
+  });
+}
+
+function drawWorld() {
+  const lv = G.level; const S = SCALE*DPR;
+  const viewW = VW/SCALE;
+  const maxCam = Math.max(0, lv.w*T - viewW);
+  const target = Math.max(0, Math.min(maxCam, P.x - viewW*0.38));
+  G.cam += (target - G.cam) * 0.15; if (Math.abs(target-G.cam)<0.05) G.cam = target;
+  const cam = Math.round(G.cam*S)/S;
+  drawBackground(lv, viewW);
+  ctx.setTransform(S,0,0,S,-cam*S,OFFY*DPR);
+  ctx.imageSmoothingEnabled = false;
+  const x0 = Math.max(0, Math.floor(cam/T)-1), x1 = Math.min(lv.w-1, Math.ceil((cam+viewW)/T)+1);
+  // decoración
+  lv.decor.forEach(d => { if (d.x<x0-2||d.x>x1+2) return; const px=d.x*T, gy=13*T;
+    if (d.kind===0) { r(ctx,"#6d4520",px+6,gy-22,4,22); ctx.fillStyle="#2e7d32"; ctx.beginPath(); ctx.arc(px+8,gy-28,12,0,7); ctx.fill(); ctx.fillStyle="#43a047"; ctx.beginPath(); ctx.arc(px+5,gy-31,6,0,7); ctx.fill(); }
+    else if (d.kind===1) { ctx.fillStyle="#388e3c"; ctx.beginPath(); ctx.arc(px+4,gy-4,6,0,7); ctx.arc(px+12,gy-6,8,0,7); ctx.arc(px+20,gy-4,6,0,7); ctx.fill(); }
+    else { r(ctx,"#2e7d32",px+4,gy-6,1,6); r(ctx,"#2e7d32",px+10,gy-8,1,8); r(ctx,"#ff4081",px+3,gy-8,3,3); r(ctx,"#ffeb3b",px+9,gy-10,3,3); }
+  });
+  drawCrowd(lv, x0, x1);
+  // cartel de inicio
+  r(ctx,"#6d4520",1*T+4,10*T,3,3*T); r(ctx,"#f5deb3",1*T-6,10*T-6,24,12); r(ctx,"#6d4520",1*T-6,10*T-6,24,1);
+  ctx.fillStyle="#3b2314"; ctx.font="bold 7px sans-serif"; ctx.textAlign="center"; ctx.fillText("N"+(G.levelIndex+1), 1*T+6, 10*T+2);
+  // tiles
+  const qf = QTILES[Math.floor(G.time*4)%4];
+  for (let ty=0; ty<ROWS; ty++) for (let tx=x0; tx<=x1; tx++) {
+    const t = lv.tiles[ty][tx]; if (t===".") continue;
+    let px = tx*T, py = ty*T;
+    if (t==="Q"||t==="U") { const b = lv.blocks.find(b=>b.tx===tx&&b.ty===ty); if (b && b.bump>0) py -= Math.sin(b.bump*Math.PI)*5; }
+    if (t==="B" && lv.brickBump && lv.brickBump.tx===tx && lv.brickBump.ty===ty) { lv.brickBump.t -= 0.08; py -= Math.max(0,Math.sin(lv.brickBump.t*Math.PI))*3; if (lv.brickBump.t<=0) lv.brickBump=null; }
+    const img = t==="G" ? ((ty>0 && lv.tiles[ty-1][tx]!=="G") ? TILE.groundTop : TILE.ground) : t==="B" ? TILE.brick : t==="S" ? TILE.stone : t==="H" ? TILE.hurdle : t==="R" ? TILE.ria : t==="W" ? (ty===13 ? TILE.waterTop[Math.floor(G.time*3)%4] : TILE.water) : t==="U" ? TILE.used : qf;
+    ctx.drawImage(img, px, py);
+  }
+  // meta
+  drawGoal(lv);
+  // jugador
+  drawPlayer();
+  // partículas
+  G.particles.forEach(p => { ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,p.s,p.s); });
+}
+
+function drawGoal(lv) {
+  const gx = lv.goal*T, unlocked = lv.answered >= lv.blocks.length;
+  const lx = gx, rx = gx + 3*T, topY = 6*T;
+  r(ctx,"#e0e0e0",lx,topY,4,13*T-topY); r(ctx,"#e0e0e0",rx,topY,4,13*T-topY);
+  r(ctx,"#9e9e9e",lx+3,topY,1,13*T-topY); r(ctx,"#9e9e9e",rx+3,topY,1,13*T-topY);
+  r(ctx, unlocked ? "#16a34a" : "#6b7280", lx-2, topY-14, 3*T+8, 14);
+  ctx.fillStyle="#fff"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(unlocked ? "META" : "META 🔒", lx+1.5*T+2, topY-7);
+  // bandera a cuadros
+  const fx = rx+4, fy = topY-30, wave = Math.sin(G.time*6)*2;
+  r(ctx,"#555",rx+1,topY-34,2,20);
+  for (let i=0;i<4;i++) for (let j=0;j<3;j++) { ctx.fillStyle = (i+j)%2 ? "#111" : (unlocked?"#fff":"#bbb"); ctx.fillRect(fx+i*4, fy+j*4 + (unlocked? wave*(i/4):0), 4, 4); }
+  if (!unlocked) { // cinta de barrera
+    for (let k=0;k<3;k++) { const y = 13*T - 10 - k*12; for (let s=0;s<6;s++){ r(ctx, s%2?"#e53935":"#fff", lx+4+s*7.3, y, 7.3, 3); } }
+  } else { // cinta de llegada
+    r(ctx,"#ffcc33",lx+4,13*T-20,3*T-4,2);
+  }
+  ctx.textBaseline="alphabetic";
+}
+
+// Tribuna con público junto a la meta
+const CROWD_COLORS = ["#e53935","#1e88e5","#fdd835","#43a047","#8e24aa","#fb8c00","#00acc1","#ffffff","#d81b60"];
+const SKINS = ["#f1c27d","#e0ac69","#8d5524","#c68642","#ffdbac"];
+function drawCrowd(lv, x0, x1) {
+  const sx = (lv.goal-9)*T, ex = (lv.goal+12)*T;
+  if (ex < x0*T - 40 || sx > x1*T + 40) return;
+  const base = 13*T;
+  // gradas
+  for (let k=0;k<3;k++) { r(ctx,"#78909c",sx,base-30-k*14,ex-sx,4); r(ctx,"#546e7a",sx,base-26-k*14,ex-sx,10+0*k); }
+  r(ctx,"#455a64",sx,base-6,ex-sx,6);
+  const party = G.state === "finishing" || G.state === "levelDone";
+  for (let k=0;k<3;k++) for (let x=sx+4; x<ex-4; x+=9) {
+    const seed = (x*31 + k*17) % 97;
+    if (Math.abs(x - (lv.goal*T+24)) < 30 && k===0) continue; // deja ver la meta
+    const jump = party ? Math.max(0, Math.sin(G.time*10 + seed)) * 5 : Math.sin(G.time*2 + seed)*0.6;
+    const y = base - 36 - k*14 - jump;
+    r(ctx, CROWD_COLORS[seed % CROWD_COLORS.length], x, y+5, 6, 7);
+    r(ctx, SKINS[seed % SKINS.length], x+1, y, 4, 5);
+    if (party && seed % 2) { r(ctx, SKINS[seed % SKINS.length], x-1, y-4, 1, 6); r(ctx, SKINS[seed % SKINS.length], x+6, y-4, 1, 6); }
+    if (party && seed % 7 === 0) { r(ctx,"#333",x+7,y-10,1,10); r(ctx, CROWD_COLORS[(seed+3)%CROWD_COLORS.length], x+8, y-10 + Math.sin(G.time*8)*1, 6, 4); }
+  }
+}
+function drawPlayer() {
+  if (P.inv>0 && Math.floor(P.inv*12)%2) return;
+  let spr = SPR.idle;
+  if (!P.onGround) spr = SPR.jump;
+  else if (Math.abs(P.vx) > 5) spr = (Math.floor(P.anim)%2) ? SPR.run1 : SPR.run2;
+  const px = Math.round(P.x) - 1, py = Math.round(P.y);
+  ctx.save();
+  if (P.face < 0) { ctx.translate(px+12, py); ctx.scale(-1,1); ctx.drawImage(spr,0,0); }
+  else ctx.drawImage(spr, px, py);
+  ctx.restore();
+}
+
+function drawTitleBg() {
+  G.cam += 0.4;
+  drawBackground(null, VW/SCALE);
+  const S = SCALE*DPR; ctx.setTransform(S,0,0,S,0,OFFY*DPR); ctx.imageSmoothingEnabled=false;
+  const viewW = VW/SCALE;
+  for (let x=0; x<viewW+T; x+=T) { ctx.drawImage(TILE.groundTop, x - (G.cam%T), 13*T); ctx.drawImage(TILE.ground, x - (G.cam%T), 14*T); }
+  const spr = (Math.floor(G.time*10)%2) ? SPR.run1 : SPR.run2;
+  ctx.drawImage(spr, Math.round(viewW*0.5 - 6), 13*T - 18);
+}
+
+/* ---------- Bucle principal ---------- */
+let last = performance.now(), acc = 0; const STEP = 1/120;
+function frame(now) {
+  let dt = Math.min(0.1, (now-last)/1000); last = now;
+  if (G.level && G.state !== "title") {
+    acc += dt; while (acc >= STEP) { update(STEP); acc -= STEP; }
+    drawWorld();
+  } else { G.time += dt; drawTitleBg(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Controles ---------- */
+const KEYMAP = { ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right", ArrowUp:"jump", KeyW:"jump", Space:"jump", KeyZ:"jump" };
+addEventListener("keydown", e => {
+  if (G.state === "modal" && $("mAsk") && !$("mAsk").classList.contains("hidden")) {
+    if (e.code==="KeyS") { answer(true); return; } if (e.code==="KeyN") { answer(false); return; }
+  }
+  const k = KEYMAP[e.code]; if (!k) return;
+  if (G.state === "play" || G.state === "finishing") e.preventDefault();
+  else return;
+  if (k==="jump" && !keys.jump) P.jumpBuf = 0.12;
+  keys[k] = true;
+});
+addEventListener("keyup", e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+addEventListener("blur", () => { keys.left=keys.right=keys.jump=false; clearPadUI(); });
+function bindPad(id, k) {
+  const el = $(id);
+  const down = e => { e.preventDefault(); if (G.state!=="play") return; try{el.setPointerCapture(e.pointerId);}catch(_){} if (k==="jump" && !keys.jump) P.jumpBuf=0.12; keys[k]=true; el.classList.add("on"); };
+  const up = e => { e.preventDefault(); keys[k]=false; el.classList.remove("on"); };
+  el.addEventListener("pointerdown", down); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("lostpointercapture", up);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindPad("bLeft","left"); bindPad("bRight","right"); bindPad("bJump","jump");
+function clearPadUI(){ ["bLeft","bRight","bJump"].forEach(id=>$(id).classList.remove("on")); }
+$("bSound").addEventListener("click", () => { soundOn = !soundOn; $("bSound").textContent = soundOn ? "🔊" : "🔇"; });
+$("bFull").addEventListener("click", () => {
+  const d = document, el = d.documentElement;
+  if (!d.fullscreenElement && !d.webkitFullscreenElement) { (el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el); try{ screen.orientation.lock("landscape").catch(()=>{}); }catch(_){} }
+  else (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  setTimeout(resize, 300);
+});
+document.addEventListener("touchmove", e => { if (!e.target.closest(".card")) e.preventDefault(); }, {passive:false});
+
+window.__game.startLevel = startLevel;
+resize(); showTitle(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
