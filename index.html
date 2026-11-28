@@ -16,6 +16,7 @@
   #hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;pointer-events:none;color:#fff;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.45);font-size:clamp(12px,2.2vw,17px)}
   #hud .pill{background:rgba(0,0,0,.35);border-radius:999px;padding:5px 12px;white-space:nowrap}
   #hud .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #hLevel{flex:0 0 auto;flex-shrink:0;overflow:visible;min-width:max-content;text-overflow:clip}
   #hud button{pointer-events:auto;background:rgba(0,0,0,.35);border:0;color:#fff;font-size:18px;border-radius:999px;width:36px;height:36px;cursor:pointer}
   #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);background:rgba(20,20,40,.88);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;font-size:clamp(13px,2.4vw,18px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;max-width:90%}
   #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -37,6 +38,8 @@
   .card h3{font-size:clamp(18px,3.8vw,24px);color:#c2410c;margin:14px 0 10px}
   .card p{font-size:clamp(14px,2.9vw,17px);line-height:1.5;margin:8px 0}
   .card .sub{color:#555;font-size:clamp(12px,2.5vw,15px)}
+  .final-total{font-size:clamp(17px,4.2vw,26px);font-weight:800;color:#1b2a4a;background:#fff4cc;border:3px solid #ffcc33;border-radius:14px;padding:8px 12px;margin:8px 0 10px !important;line-height:1.3}
+  .lvl-score{white-space:nowrap;font-weight:900}
   .badge{display:inline-block;background:#1b2a4a;color:#ffcc33;border-radius:999px;padding:4px 12px;font-size:clamp(11px,2.4vw,14px);font-weight:700;letter-spacing:.3px}
   .quote{font-size:clamp(17px,3.8vw,23px) !important;font-style:italic;color:#222;background:#fff4cc;border-left:6px solid #ffcc33;border-radius:10px;padding:14px 16px;margin:14px 0 !important;text-align:left}
   .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:6px}
@@ -65,7 +68,47 @@
   @keyframes cheerUp{0%{opacity:0;transform:translateY(20px) scale(.8)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-34px)}}
   .pbtn small{display:block;font-size:10px;font-weight:700;line-height:1}
   .pbtn{flex-direction:column}
+  #cd{position:absolute;left:0;right:0;top:44%;text-align:center;pointer-events:none;z-index:6;color:#fff;font-weight:900;font-size:clamp(28px,7vw,64px);text-shadow:0 4px 0 #000,0 0 20px rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
+  #cd.show{opacity:1}
+  #cd.go{color:#ffcc33;transform:scale(1.15)}
+  #mbanner{position:absolute;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);background:linear-gradient(90deg,#4c1d95,#7c3aed);color:#fff;border:2px solid #ffcc33;border-radius:14px;padding:8px 14px;font-weight:800;font-size:clamp(12px,2.4vw,17px);z-index:7;display:flex;gap:10px;align-items:center;max-width:94%;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  #mbanner button{background:#ffcc33;color:#1d1d1d;border:0;border-radius:999px;padding:4px 10px;font-weight:800;font-size:clamp(11px,2.2vw,14px);cursor:pointer;white-space:nowrap}
+  #bFace{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:7;background:#7c3aed;color:#fff;border:3px solid #ffcc33;border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(14px,3vw,19px);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+  body.touch #bFace{right:auto;left:50%;transform:translateX(-50%)}
+  @media (max-width:700px){#hud{flex-wrap:wrap;gap:4px;padding-left:6px;padding-right:6px}#hud .pill{padding:3px 8px}#hud .grow{flex-basis:100%}#mbanner{top:calc(64px + env(safe-area-inset-top))}}
+  .msgpre{background:#ede9fe;border:2px solid #7c3aed;border-radius:12px;padding:10px 14px;font-weight:700;color:#4c1d95}
+  #help .card{text-align:left}
+  #help h2{text-align:center}
+  .toast-pace{color:#ffcc33}
   kbd{background:#1b2a4a;color:#fff;border-radius:5px;padding:1px 6px;font-size:.9em}
+  #bSkip{position:absolute;left:8px;top:calc(40px + env(safe-area-inset-top));z-index:20;background:rgba(255,255,255,.03);color:rgba(255,255,255,.2);border:0;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:600;letter-spacing:.15px;cursor:pointer;pointer-events:auto;text-shadow:none;opacity:.55}
+  #bSkip:hover,#bSkip:focus{color:rgba(255,255,255,.42);background:rgba(0,0,0,.2);outline:none;opacity:.9}
+  @media (max-width:700px){#bSkip{top:calc(58px + env(safe-area-inset-top));left:6px}}
+  #skipLock{z-index:30}
+  #bMenu{position:absolute;top:calc(52px + env(safe-area-inset-top));right:8px;left:auto;z-index:45;pointer-events:auto;background:rgba(15,18,32,.78);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 12px;min-height:44px;min-width:44px;font-size:15px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  #bMenu:hover,#bMenu:focus{background:rgba(0,0,0,.88);outline:2px solid #ffcc33;outline-offset:1px}
+  #gameMenu{z-index:40;align-items:flex-start;padding:max(10px, env(safe-area-inset-top)) 12px 16px}
+  .menu-card{width:min(540px,96vw);max-height:min(92dvh,92%);display:flex;flex-direction:column;padding:0;text-align:left;overflow:hidden}
+  .menu-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:3px solid #ffcc33;flex:0 0 auto;background:#fffdf5;border-radius:18px 18px 0 0;position:sticky;top:0;z-index:1}
+  .menu-head h2{flex:1;margin:0;font-size:clamp(18px,4.2vw,24px);color:#1b2a4a}
+  .menu-back,.menu-x{border:0;background:#1b2a4a;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800;cursor:pointer;font-size:15px}
+  .menu-back.hidden{display:none !important}
+  .menu-body{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;flex:1 1 auto;touch-action:pan-y;user-select:text}
+  .menu-nav{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .menu-nav button{width:100%;text-align:left;padding:12px 14px;min-height:44px;border:0;border-radius:12px;background:#1b2a4a;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+  .menu-nav button.danger{background:#dc2626}
+  .menu-body h3{margin:8px 0 6px;color:#1b2a4a}
+  .menu-body p,.menu-body li{text-align:left;line-height:1.45}
+  .score-table{width:100%;border-collapse:collapse;font-size:15px}
+  .score-table th,.score-table td{text-align:left;padding:8px 6px;border-bottom:1px solid #ead9a8}
+  .score-table tr.cur{background:#fff4cc}
+  .score-note{background:#eef6ff;border-radius:10px;padding:10px 12px;margin-top:12px}
+  .quit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .quit-actions button{flex:1 1 160px;min-height:48px}
+  @media (max-width:700px){#bMenu{right:6px;top:calc(88px + env(safe-area-inset-top));font-size:14px;padding:8px 10px}}
+  .skip-card{width:min(340px,92vw);padding:20px 18px}
+  #skipLockInput{width:100%;box-sizing:border-box;font-family:inherit;font-size:22px;font-weight:800;letter-spacing:0.02em;text-align:center;padding:12px 14px;border:2px solid #1b2a4a;border-radius:12px;margin:8px 0 12px;background:#fff;color:#1b2a4a;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+  #skipLockInput:focus{outline:3px solid #ffcc33;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -73,14 +116,49 @@
   <div id="stage">
     <canvas id="c"></canvas>
     <div id="hud" class="hidden">
-      <span class="pill grow" id="hLevel">Nivel 1</span>
+      <span class="pill" id="hLevel">N1</span>
       <span class="pill" id="hBlocks">❓ 0/3</span>
+      <span class="pill" id="hGels">🧪 0/6</span>
+      <span class="pill" id="hPts">⚡ 0</span>
+      <span class="pill" id="hTotal">Σ 0</span>
+      <span class="pill" id="hTime">⏱ 0:00</span>
+      <span class="pill" id="hDist">🏁 0 m</span>
+      <span class="pill" id="hPace">💨 4:30 min/km</span>
       <span class="pill" id="hGoal">🔒 Meta</span>
       <button id="bSound" title="Sonido">🔊</button>
       <button id="bFull" title="Pantalla completa">⛶</button>
     </div>
+    <button id="bSkip" class="hidden" type="button">Avanzar</button>
+    <button id="bMenu" class="hidden" type="button" aria-haspopup="dialog" aria-controls="gameMenu" aria-expanded="false">☰ Menú</button>
+    <div id="skipLock" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="skipLockTitle">
+      <div class="card skip-card">
+        <h2 id="skipLockTitle">Clave</h2>
+        <form id="skipLockForm" autocomplete="off">
+          <input id="skipLockInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" aria-label="Clave">
+          <p id="skipLockErr" class="msgno hidden" role="alert">Clave incorrecta</p>
+          <div class="btns">
+            <button class="btn" type="button" id="skipLockCancel">Cancelar</button>
+            <button class="btn go" type="button" id="skipLockOk">Entrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="gameMenu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameMenuTitle">
+      <div class="card menu-card">
+        <div class="menu-head">
+          <button type="button" class="menu-back hidden" id="bMenuBack" data-menu="back">← Volver</button>
+          <h2 id="gameMenuTitle">Menú</h2>
+          <button type="button" class="menu-x" id="bMenuClose" data-menu="close" aria-label="Cerrar menú">✕</button>
+        </div>
+        <div id="menuBody" class="menu-body"></div>
+      </div>
+    </div>
     <div id="toast"></div>
     <div id="cheers"></div>
+    <div id="cd"></div>
+    <div id="mbanner" class="hidden"><span id="mbText"></span><button id="bHow">¿No sabes cómo?</button></div>
+    <button id="bFace" class="hidden">💪 Enfrentar <small>(E)</small></button>
+    <div id="help" class="overlay hidden"><div class="card" id="helpCard"></div></div>
 
     <!-- Pantallas (título, fin de nivel, final) -->
     <div id="screen" class="overlay"><div class="card" id="screenCard"></div></div>
@@ -89,6 +167,7 @@
     <div id="modal" class="overlay hidden">
       <div class="card" id="modalCard">
         <span class="badge" id="mBadge"></span>
+        <p class="msgpre hidden" id="mPre"></p>
         <p class="quote" id="mText"></p>
         <div id="mAsk">
           <h3 id="mQuestion"></h3>
@@ -156,12 +235,49 @@ const CONFIG = {
     "¡Bravo! Ría superada como en los Olímpicos 🌊",
     "¡Qué potencia! Pasaste la ría como un campeón de obstáculos 💪"
   ],
+
+  /* Textos de la salida (cuenta regresiva) */
+  cuentaRegresiva: ["En sus marcas…", "listos…", "¡fuera! 🔫"],
+
+  /* Cambios de ritmo: al acelerar aparece uno de estos mensajes ({ritmo} se reemplaza) */
+  ritmos: ["2:40","2:45","2:48","2:50","2:52","2:55","2:58","3:00","3:05","3:10","3:15","3:20"],
+  mensajesRitmo: [
+    "¡Wau! Hiciste un cambio de ritmo brutal a {ritmo} min/km 🔥",
+    "¡Qué cambio de ritmo! Vas a {ritmo} min/km 🚀",
+    "¡Acelerón de campeón! {ritmo} min/km ⚡",
+    "¡Increíble! Subiste el ritmo a {ritmo} min/km 💨",
+    "¡Así se ataca! Ritmo de {ritmo} min/km 🏃"
+  ],
+  ritmoTrote: "4:30",
+
+  /* Monstruos (niveles subterráneos) */
+  mensajeAtrapado: "¡Te alcanzó! Cuando huimos sin enfrentar lo que sentimos, termina alcanzándonos. Respira y comienza de nuevo el nivel.",
+  mensajePisoton: "Enfrentaste tus miedos, pero podrían volver a aparecer…",
+  mensajeVencido: "¡Lo enfrentaste y se disolvió! Eres más fuerte de lo que crees 💜",
+  mensajeMonstruoError: "Upss, esa respuesta no es correcta. ¡Cuidado: se acerca!",
   mensajeAgua: "¡Al agua! 💦 Tranquilo, vuelve a intentarlo: salta justo antes de la barrera.",
+
+  /* Tras superar los túneles (después del nivel 6) */
+  superadoTitulo: "¡Has superado tus miedos, inseguridades y errores!",
+  superadoTexto: "Bajaste a los túneles y enfrentaste lo que te perseguía: el miedo, la inseguridad y el error. No desaparecen para siempre, pero ahora sabes mirarlos de frente, respirar y seguir corriendo. Eso es valentía. Vuelves a la superficie más fuerte: te esperan puentes que se mueven, una carrera contra otro atleta y los últimos tramos de tu proyecto de vida.",
+  superadoBoton: "Continuar a la superficie ▶",
+
+  /* Rival (nivel 8) */
+  rivalSegundoTitulo: "Esta vez llegaste segundo",
+  rivalSegundoTexto: "Esta vez llegaste segundo, pero no importa: esto hace parte del proceso. No te enfoques solo en ganar; disfruta del proceso y vuelve a intentarlo.",
+  rivalReintentar: "↺ Reintentar",
+  rivalContinuar: "Continuar ▶",
+
+  /* Veredicto de ritmo al terminar el nivel */
+  ritmoRapido: "¡Corriste rápido! 🔥",
+  ritmoMedio: "Ritmo a media marcha 👌",
+  ritmoLento: "Corriste un poco lento, pero llegaste 💪",
 
   niveles: [
     /* ---------------- NIVEL 1: EMOCIONAL Y AFECTIVO ---------------- */
     {
       nombre: "Nivel 1 · Mi mundo interior",
+      distancia: "3000 m con obstáculos", metros: 3000,
       dimension: "Dimensión emocional y afectiva",
       reflexiones: [
         {
@@ -208,6 +324,7 @@ const CONFIG = {
     /* ---------------------- NIVEL 2: COGNITIVO ---------------------- */
     {
       nombre: "Nivel 2 · Mente en movimiento",
+      distancia: "5 km", metros: 5000,
       dimension: "Dimensión cognitiva",
       reflexiones: [
         {
@@ -254,6 +371,7 @@ const CONFIG = {
     /* ----------------------- NIVEL 3: SOCIAL ------------------------ */
     {
       nombre: "Nivel 3 · Juntos llegamos más lejos",
+      distancia: "3000 m con obstáculos", metros: 3000,
       dimension: "Dimensión social",
       reflexiones: [
         {
@@ -295,14 +413,307 @@ const CONFIG = {
       conclusionTitulo: "¡Excelente!",
       conclusionCorta: "Demostraste saber de habilidades blandas: sabes convivir, comunicarte y construir con los demás.",
       explicacion: "La dimensión social nos recuerda que no crecemos solos. La comunicación asertiva me permite expresar mis ideas y sentimientos con claridad y respeto, sin confundirla con imponer mi opinión; el trabajo en equipo me enseña que cada persona aporta algo valioso y que no se trata de hacerlo todo solo; el manejo de conflictos me ayuda a transformar los desacuerdos en oportunidades de diálogo; y valorar mi entorno y a mis compañeros me hace más consciente de la importancia de la convivencia, la diversidad y el cuidado mutuo. Estas habilidades fortalecen las relaciones y construyen comunidad dentro y fuera de la universidad."
+    },
+    /* ------------- NIVEL 4 · EL TÚNEL DEL MIEDO (subterráneo) ------------- */
+    {
+      nombre: "Nivel 4 · El túnel del miedo",
+      distancia: "8 km", metros: 8000,
+      dimension: "Resiliencia y manejo del miedo",
+      reflexiones: [
+        { tema: "Resiliencia",
+          texto: "Ser resiliente no significa no sentir dolor, sino atravesarlo, aprender de lo vivido y seguir adelante con nuevos recursos.",
+          real: true,
+          correcto: "¡Exacto! La resiliencia no es ser de piedra: es caer, sentir, aprender y levantarse más sabio.",
+          incorrecto: "Esta afirmación sí es real: la resiliencia no elimina el dolor; es la capacidad de atravesar la adversidad, aprender de ella y reconstruirse con nuevos recursos personales." },
+        { tema: "Tolerancia a la frustración",
+          texto: "Una persona con alta tolerancia a la frustración es aquella que ya no siente rabia ni decepción cuando las cosas no salen como esperaba.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Tolerar la frustración no es dejar de sentirla, sino sentirla sin que nos desborde ni nos haga abandonar.",
+          incorrecto: "Es una trampa sutil: quien tolera bien la frustración sí siente rabia o decepción, pero las reconoce, las regula y sigue intentando. No sentir nada no es tolerancia, es negación." },
+        { tema: "El miedo como señal",
+          texto: "El miedo no siempre es un enemigo: puede ser una señal útil que me invita a prepararme, siempre que no me paralice.",
+          real: true,
+          correcto: "¡Muy bien! El miedo nos protege y nos alerta; el reto es escucharlo sin dejar que decida por nosotros.",
+          incorrecto: "Esta afirmación sí es real: el miedo es una emoción adaptativa que nos alerta ante riesgos. Se vuelve un problema cuando nos paraliza; bien gestionado, nos ayuda a prepararnos." },
+        { tema: "Evitación",
+          texto: "Para superar un miedo lo más sano es evitar por completo las situaciones que lo provocan; así nunca vuelve a aparecer.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Evitar alivia por un momento, pero hace que el miedo crezca. Se supera enfrentándolo de forma gradual.",
+          incorrecto: "Es una trampa: la evitación da alivio inmediato pero refuerza el miedo y reduce nuestra vida. Los miedos se debilitan cuando nos exponemos a ellos poco a poco y con apoyo." },
+        { tema: "Pedir ayuda",
+          texto: "Pedir ayuda cuando atravieso una dificultad es una forma de fortaleza y también hace parte de la resiliencia.",
+          real: true,
+          correcto: "¡Así es! Las redes de apoyo son uno de los pilares más fuertes de la resiliencia.",
+          incorrecto: "Esta afirmación sí es real: nadie es resiliente en soledad. Reconocer que necesito apoyo y pedirlo es un acto de valentía y autocuidado, no de debilidad." }
+      ],
+      conclusionTitulo: "¡Valiente!",
+      conclusionCorta: "Demostraste que el miedo no te detiene: lo escuchas, lo enfrentas y sigues corriendo.",
+      explicacion: "La resiliencia es la capacidad de atravesar la adversidad, aprender de ella y seguir adelante. No significa dejar de sentir dolor, miedo o frustración, sino reconocer esas emociones y gestionarlas sin que nos paralicen. El miedo puede ser una señal útil que nos invita a prepararnos, pero cuando lo evitamos siempre, crece y nos roba oportunidades; por eso se enfrenta paso a paso. Tolerar la frustración no es no sentir nada, sino sentir sin rendirse. Y pedir ayuda es parte de ser fuerte: nadie atraviesa los túneles de la vida completamente solo.",
+      monstruo: {
+        tipo: "miedo",
+        banner: "¿Te persiguen tus miedos? ¡Enfréntalos!",
+        ayuda: "Tienes dos formas de vencerlo: 1) Pulsa «💪 Enfrentar» (o la tecla E) y responde con sinceridad una pregunta sobre el miedo. 2) Frena, déjalo acercarse y salta encima de él; pero ojo, podría volver si no reflexionas. Si te alcanza, el nivel comienza de nuevo.",
+        habilidad: "El miedo es una emoción natural que nos protege, pero si huimos siempre de él, nos persigue cada vez más de cerca. Enfrentarlo no significa dejar de sentirlo: significa reconocerlo, ponerle nombre, respirar y dar un paso a pesar de él. Exponernos poco a poco, apoyarnos en otros y recordar nuestros logros anteriores nos ayuda a que el miedo se haga más pequeño.",
+        preguntas: [
+          { texto: "Enfrentar un miedo no significa dejar de sentirlo, sino actuar a pesar de él, paso a paso.", real: true,
+            correcto: "¡Sí! La valentía no es la ausencia de miedo, es avanzar con él. Así se hace más pequeño.",
+            incorrecto: "Esta afirmación sí es real: el valor no consiste en no sentir miedo, sino en dar pasos a pesar de él. Cada paso le quita fuerza." },
+          { texto: "Si siento miedo antes de un reto importante, es señal de que no estoy preparado y lo mejor es rendirme.", real: false,
+            correcto: "¡Correcto! Esto NO es real. Sentir miedo ante algo importante es normal: muestra que te importa, no que no puedas.",
+            incorrecto: "Es una trampa: el miedo ante un reto es esperable y no mide tu capacidad. Rendirse por sentirlo le da todo el poder al miedo." },
+          { texto: "Hablar de mis miedos con alguien de confianza puede hacerlos más pequeños y manejables.", real: true,
+            correcto: "¡Exacto! Nombrar y compartir lo que temes le quita poder y te da nuevas perspectivas.",
+            incorrecto: "Esta afirmación sí es real: expresar los miedos con alguien de confianza reduce su intensidad y nos ayuda a ver soluciones." }
+        ]
+      }
+    },
+    /* ------------- NIVEL 5 · LA CAVERNA DE LOS ESPEJOS (subterráneo) ------------- */
+    {
+      nombre: "Nivel 5 · La caverna de los espejos",
+      distancia: "5 km", metros: 5000,
+      dimension: "Autoestima y seguridad personal",
+      reflexiones: [
+        { tema: "Autoestima y aprobación",
+          texto: "Tener una autoestima sana significa sentirme bien conmigo mismo siempre y cuando los demás aprueben lo que hago.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Una autoestima que depende de la aprobación ajena es frágil; la sana nace de cómo me valoro yo.",
+          incorrecto: "Es una trampa sutil: si mi valor depende de que otros me aprueben, mi autoestima queda en manos ajenas. La autoestima sana se basa en reconocerme y respetarme, aunque no todos estén de acuerdo." },
+        { tema: "Autoaceptación",
+          texto: "Puedo valorarme a mí mismo y, al mismo tiempo, reconocer que tengo aspectos por mejorar; aceptarme no es conformarme.",
+          real: true,
+          correcto: "¡Muy bien! Aceptarte con amor es justamente lo que te da fuerza para crecer.",
+          incorrecto: "Esta afirmación sí es real: la autoaceptación y el deseo de mejorar van juntos. Me valoro como soy y, desde ahí, trabajo en lo que quiero cambiar." },
+        { tema: "Límites asertivos",
+          texto: "Poner límites asertivos, como decir «no» con respeto, es una forma de cuidar mi autoestima y mis relaciones.",
+          real: true,
+          correcto: "¡Exacto! Decir «no» con respeto también es decirte «sí» a ti mismo.",
+          incorrecto: "Esta afirmación sí es real: los límites asertivos protegen mi bienestar y hacen las relaciones más honestas. Decir que no, con respeto, no me hace egoísta." },
+        { tema: "Seguridad y duda",
+          texto: "La seguridad personal se nota en quien nunca duda; dudar es señal de que tengo baja autoestima.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Dudar es humano y sano; la seguridad está en confiar en que puedo resolver mis dudas.",
+          incorrecto: "Es una trampa: las personas seguras también dudan. La diferencia es que no se paralizan: reflexionan, preguntan y deciden. Nunca dudar puede ser rigidez, no seguridad." },
+        { tema: "Críticas",
+          texto: "Las críticas pueden ayudarme a crecer si separo lo que hice de lo que soy: una crítica a mi trabajo no define mi valor como persona.",
+          real: true,
+          correcto: "¡Así es! Tomar la crítica como información, no como sentencia, es señal de una autoestima fuerte.",
+          incorrecto: "Esta afirmación sí es real: separar mi conducta de mi identidad me permite aprender de las críticas sin sentirme menos como persona." }
+      ],
+      conclusionTitulo: "¡Brillante!",
+      conclusionCorta: "Demostraste que tu valor no depende de los espejos de los demás: te reconoces, te cuidas y pones límites.",
+      explicacion: "La autoestima es la valoración que hago de mí mismo, y es sana cuando no depende de la aprobación de los demás. Puedo aceptarme y, al mismo tiempo, querer mejorar; aceptarme no es conformarme. Poner límites asertivos es una forma de respetarme y de cuidar mis relaciones. La seguridad personal no significa no dudar nunca, sino confiar en mi capacidad para resolver mis dudas. Y las críticas, cuando separo lo que hice de lo que soy, se convierten en oportunidades de crecimiento y no en sentencias sobre mi valor.",
+      monstruo: {
+        tipo: "inseguridad",
+        banner: "¿Te persiguen tus inseguridades? ¡Enfréntalas!",
+        ayuda: "Tienes dos formas de vencerla: 1) Pulsa «💪 Enfrentar» (o la tecla E) y responde una pregunta sobre la inseguridad. 2) Frena, déjala acercarse y salta encima; pero podría volver si no reflexionas. Si te alcanza, el nivel comienza de nuevo.",
+        habilidad: "La inseguridad se alimenta de compararnos, de buscar siempre la aprobación ajena y de hablarnos con dureza. Enfrentarla implica reconocer nuestras fortalezas y logros, aceptar que somos imperfectos, hablarnos con amabilidad y actuar según nuestros valores aunque no todos nos aplaudan. La seguridad no se tiene: se construye con cada paso.",
+        preguntas: [
+          { texto: "Para dejar de sentirme inseguro necesito que todos estén de acuerdo conmigo y me aprueben.", real: false,
+            correcto: "¡Correcto! Esto NO es real. La seguridad se construye por dentro; nunca todos estarán de acuerdo contigo, y está bien.",
+            incorrecto: "Es una trampa: buscar la aprobación de todos alimenta la inseguridad, porque es imposible de lograr. La seguridad nace de valorarme a mí mismo." },
+          { texto: "Reconocer mis fortalezas y mis logros, aunque sean pequeños, ayuda a construir seguridad en mí mismo.", real: true,
+            correcto: "¡Exacto! Cada logro reconocido es un ladrillo de tu seguridad personal.",
+            incorrecto: "Esta afirmación sí es real: notar lo que hago bien equilibra la mirada crítica y fortalece la confianza en mí." },
+          { texto: "Las inseguridades se hacen más pequeñas cuando me hablo con amabilidad en lugar de criticarme duramente.", real: true,
+            correcto: "¡Muy bien! Tu diálogo interno puede ser tu mejor entrenador o tu peor rival. Elige ser amable.",
+            incorrecto: "Esta afirmación sí es real: la autocrítica dura aumenta la inseguridad; hablarme con respeto y compasión me da fuerza para intentarlo." }
+        ]
+      }
+    },
+    /* ------------- NIVEL 6 · EL METRO DE LAS DECISIONES (subterráneo) ------------- */
+    {
+      nombre: "Nivel 6 · El metro de las decisiones",
+      distancia: "10 km", metros: 10000,
+      dimension: "El error, la ética y la calma bajo presión",
+      reflexiones: [
+        { tema: "El fracaso como aprendizaje",
+          texto: "Equivocarme me da información valiosa: el error es parte del aprendizaje cuando reflexiono sobre él y asumo su responsabilidad.",
+          real: true,
+          correcto: "¡Así es! Un error analizado vale más que un acierto por suerte.",
+          incorrecto: "Esta afirmación sí es real: el error se convierte en aprendizaje cuando lo reconozco, reflexiono sobre sus causas y actúo diferente la próxima vez." },
+        { tema: "Decidir bajo presión",
+          texto: "Bajo presión es mejor decidir de inmediato con lo primero que siento, porque las emociones intensas siempre aciertan.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Las emociones informan, pero cuando son muy intensas nublan el juicio: primero se regula y luego se decide.",
+          incorrecto: "Es una trampa sutil: las emociones son valiosas, pero en su punto más intenso nos hacen reaccionar en lugar de decidir. Una pausa breve mejora mucho la decisión." },
+        { tema: "Empatía en el conflicto",
+          texto: "En un conflicto, la empatía me permite comprender la posición del otro sin tener que renunciar a la mía.",
+          real: true,
+          correcto: "¡Exacto! Comprender no es ceder: es la base para llegar a acuerdos justos.",
+          incorrecto: "Esta afirmación sí es real: ser empático no significa dar siempre la razón al otro, sino entender su punto de vista para dialogar y encontrar soluciones." },
+        { tema: "Ética en las decisiones",
+          texto: "Si una decisión me beneficia y nadie se va a enterar, no tiene ningún problema ético tomarla.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. La ética no depende de que nos vean: se trata de actuar bien aunque nadie lo sepa.",
+          incorrecto: "Es una trampa: la ética se mide justamente en lo que hago cuando nadie me observa. Una decisión que perjudica a otros sigue siendo injusta aunque nadie se entere." },
+        { tema: "Regulación emocional",
+          texto: "Regular mis emociones bajo presión, por ejemplo respirando y haciendo una pausa antes de responder, mejora la calidad de mis decisiones.",
+          real: true,
+          correcto: "¡Muy bien! Una respiración a tiempo puede cambiar el rumbo de una decisión.",
+          incorrecto: "Esta afirmación sí es real: la regulación emocional (respirar, pausar, nombrar lo que siento) devuelve claridad a la mente y nos permite elegir mejor." }
+      ],
+      conclusionTitulo: "¡Imparable!",
+      conclusionCorta: "Demostraste que los errores no te detienen: aprendes de ellos, decides con calma y actúas con ética.",
+      explicacion: "Equivocarse es parte de aprender: el error se vuelve valioso cuando lo reconozco, reflexiono y asumo mi responsabilidad. Bajo presión, las emociones intensas pueden nublar el juicio, por eso regularlas con una pausa o una respiración mejora la calidad de mis decisiones. En los conflictos, la empatía me permite comprender al otro sin renunciar a lo que pienso, y así construir acuerdos. Finalmente, la ética no depende de que alguien me vea: tomar decisiones correctas cuando nadie me observa es lo que define mi integridad.",
+      monstruo: {
+        tipo: "error",
+        banner: "¿Te persigue el miedo a equivocarte? ¡Enfréntalo!",
+        ayuda: "Tienes dos formas de vencerlo: 1) Pulsa «💪 Enfrentar» (o la tecla E) y responde una pregunta sobre el error. 2) Frena, déjalo acercarse y salta encima; pero podría volver si no reflexionas. Si te alcanza, el nivel comienza de nuevo.",
+        habilidad: "El miedo a equivocarnos puede llevarnos al perfeccionismo, a no intentar o a ocultar nuestros errores. Enfrentarlo significa entender que el error es parte del aprendizaje, que no define nuestro valor y que reconocerlo con honestidad nos hace crecer. Tolerar la frustración, hablarnos con compasión y preguntarnos «¿qué aprendí?» transforma el error en experiencia.",
+        preguntas: [
+          { texto: "Equivocarme no me convierte en un fracaso: me muestra qué puedo hacer diferente la próxima vez.", real: true,
+            correcto: "¡Sí! Cometer un error es un evento, no una identidad.",
+            incorrecto: "Esta afirmación sí es real: un error describe algo que pasó, no quién soy. Me da pistas para mejorar." },
+          { texto: "El perfeccionismo es la mejor forma de evitar errores: si no lo intento hasta estar completamente seguro, nunca fallo.", real: false,
+            correcto: "¡Correcto! Esto NO es real. Esperar la seguridad total nos paraliza; quien no intenta no falla, pero tampoco aprende.",
+            incorrecto: "Es una trampa: el perfeccionismo extremo nos lleva a postergar y a no intentar. La seguridad total no existe; se aprende haciendo y corrigiendo." },
+          { texto: "Reconocer un error y pedir disculpas cuando afecto a otros es una muestra de madurez y responsabilidad.", real: true,
+            correcto: "¡Exacto! Asumir los errores con honestidad fortalece la confianza de los demás en ti.",
+            incorrecto: "Esta afirmación sí es real: reconocer y reparar un error demuestra integridad y fortalece las relaciones." }
+        ]
+      }
+    },
+    /* ------------- NIVEL 7 · PUENTES DE LA RESILIENCIA (superficie) ------------- */
+    {
+      nombre: "Nivel 7 · Puentes de la resiliencia",
+      distancia: "5 km con puentes", metros: 5000,
+      dimension: "Resiliencia",
+      reflexiones: [
+        { tema: "Levantarse después de caer",
+          texto: "Caerme no me define: cada vez que me levanto después de un tropiezo, estoy entrenando mi resiliencia.",
+          real: true,
+          correcto: "¡Así es! La resiliencia se entrena en el acto de volver a empezar, no en nunca caer.",
+          incorrecto: "Esta afirmación sí es real: cada vez que te levantas después de un tropiezo estás practicando resiliencia. Caer no te define; te define lo que haces después." },
+        { tema: "Lo que no es resiliencia",
+          texto: "Ser resiliente significa que las dificultades ya no me afectan y que no necesito cambiar nada de lo que hago.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. La resiliencia no elimina el impacto de lo difícil: es adaptarse, aprender y seguir, a veces cambiando el rumbo.",
+          incorrecto: "Es una trampa: ser resiliente no es volverse de piedra ni insistir siempre en lo mismo. Las dificultades sí afectan, y a menudo hay que ajustar lo que hacemos para seguir adelante." },
+        { tema: "Aprender del fracaso",
+          texto: "Después de un fracaso, revisar qué puedo hacer diferente y volver a intentarlo es una forma concreta de resiliencia.",
+          real: true,
+          correcto: "¡Muy bien! Mirar el fracaso con curiosidad —¿qué puedo hacer distinto?— convierte el tropiezo en aprendizaje.",
+          incorrecto: "Esta afirmación sí es real: la resiliencia se nota cuando, después de fallar, reflexiono, ajusto y vuelvo a intentar en lugar de rendirme o repetir lo mismo sin pensar." },
+        { tema: "Abandonar a la primera",
+          texto: "Si un plan no funciona a la primera, lo más resiliente es abandonarlo de inmediato para no frustrarme.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Frustrarse es humano; lo resiliente es sostener el intento, adaptar el plan y no rendirse a la primera.",
+          incorrecto: "Es una trampa: abandonar en cuanto algo no sale evita la frustración por un momento, pero no construye resiliencia. Adaptar el plan y persistir con sentido sí lo hace." },
+        { tema: "Pedir apoyo y adaptarse",
+          texto: "Pedir apoyo y adaptar mi estrategia cuando el camino se complica también es ser resiliente, no una señal de que fallé.",
+          real: true,
+          correcto: "¡Exacto! Pedir ayuda y cambiar de estrategia es inteligencia emocional, no debilidad.",
+          incorrecto: "Esta afirmación sí es real: la resiliencia incluye apoyarse en otros y modificar el camino. Pedir ayuda no significa haber fallado; significa cuidar el proceso." }
+      ],
+      conclusionTitulo: "¡Resiliente!",
+      conclusionCorta: "Demostraste que caer no es el final: te levantas, aprendes y cruzas los puentes aunque se muevan.",
+      explicacion: "La resiliencia se entrena cada vez que un plan falla y, en lugar de rendirte, revisas qué puedes hacer distinto y vuelves a intentarlo. No significa que las dificultades dejen de afectarte ni que debas abandonar a la primera señal de frustración. Pedir apoyo y adaptar la estrategia también es ser resiliente: es reconocer que el camino puede cambiar y que tú puedes cambiar con él, sin perder tu rumbo. Como en esta carrera, a veces el suelo se abre y hay que saltar a un puente que se mueve: el equilibrio se recupera, no se tiene de una vez y para siempre."
+    },
+    /* ------------- NIVEL 8 · CARRERA RÁPIDA / 1500 m ------------- */
+    {
+      nombre: "Nivel 8 · Carrera rápida",
+      distancia: "1500 m", metros: 1500,
+      dimension: "Ronda rápida · competir y disfrutar el proceso",
+      reflexiones: [
+        { tema: "Escuchar con respeto",
+          texto: "Escuchar con atención a un compañero es una forma sencilla de respeto y de buena comunicación.",
+          real: true,
+          correcto: "¡Así es! Escuchar de verdad es una de las formas más claras de respetar al otro.",
+          incorrecto: "Esta afirmación sí es real: prestar atención cuando alguien habla fortalece la comunicación y demuestra respeto, incluso en una carrera rápida." },
+        { tema: "Ganar a cualquier costo",
+          texto: "Para ganar siempre hay que dejar de lado a los demás y pensar solo en mí.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Competir puede motivarnos, pero pasar por encima de los demás no construye ni equipo ni bienestar.",
+          incorrecto: "Es una trampa: obsesionarse solo con ganar y olvidar a las personas daña las relaciones. Se puede competir con ganas sin dejar de lado el respeto." },
+        { tema: "Pausa aunque haya prisa",
+          texto: "Respirar y hacer una pausa corta me ayuda a pensar mejor cuando voy con prisa.",
+          real: true,
+          correcto: "¡Muy bien! Una pausa breve, incluso con prisa, suele mejorar lo que decides y cómo corres.",
+          incorrecto: "Esta afirmación sí es real: cuando vamos rápido, una respiración y una pausa corta devuelven claridad. Apurarse sin pensar no siempre es avanzar." }
+      ],
+      conclusionTitulo: "¡Qué carrera!",
+      conclusionCorta: "Demostraste que se puede ir rápido sin dejar de pensar: respeto, pausa y ganas de competir sin olvidar el proceso.",
+      explicacion: "En una ronda rápida también hay habilidades para la vida. Escuchar es una forma de respeto; pensar solo en ganar y pasar por encima de los demás no construye equipo ni bienestar. Respirar y hacer una pausa, aunque vayamos con prisa, mejora lo que decidimos. Competir puede ser estimulante, pero el proceso —intentarlo, aprender y volver a salir— vale más que un solo resultado. Llegar segundo no te quita lo corrido: forma parte del camino."
+    },
+    /* ------------- NIVEL 9 · LIDERAZGO ------------- */
+    {
+      nombre: "Nivel 9 · Liderar con el equipo",
+      distancia: "8 km", metros: 8000,
+      dimension: "Liderazgo",
+      reflexiones: [
+        { tema: "Liderar es servir",
+          texto: "Liderar no es mandar a los demás: es servir al equipo, escuchar y ayudar a que cada persona aporte lo mejor de sí.",
+          real: true,
+          correcto: "¡Exacto! El liderazgo se nota cuando el equipo crece, no cuando una sola persona manda.",
+          incorrecto: "Esta afirmación sí es real: un liderazgo sano escucha, facilita y potencia a los demás. Mandar sin servir no es liderar." },
+        { tema: "Decidirlo todo solo",
+          texto: "Un buen líder es quien toma todas las decisiones solo, porque pedir ideas al equipo es señal de debilidad.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Pedir ideas al equipo es fortaleza: mejora las decisiones y construye pertenencia.",
+          incorrecto: "Es una trampa: decidirlo todo en soledad desperdicia el talento del grupo. Un buen líder consulta, escucha y luego orienta el rumbo." },
+        { tema: "Reconocer a los demás",
+          texto: "Reconocer el trabajo de los demás y celebrar los logros del grupo fortalece la confianza y el liderazgo.",
+          real: true,
+          correcto: "¡Muy bien! Celebrar al equipo no disminuye tu brillo: multiplica la confianza.",
+          incorrecto: "Esta afirmación sí es real: reconocer el aporte de cada persona motiva, crea confianza y sostiene un liderazgo sano." },
+        { tema: "Admitir errores",
+          texto: "Para mantener la autoridad, un líder no debe admitir sus errores delante del equipo.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Admitir un error con honestidad fortalece la autoridad ética, no la debilita.",
+          incorrecto: "Es una trampa: ocultar los errores erosiona la confianza. Un líder que reconoce una equivocación modela responsabilidad y da permiso al equipo para aprender." },
+        { tema: "Liderazgo ético",
+          texto: "Un liderazgo ético se nota cuando cuido el bienestar del equipo y no solo el resultado.",
+          real: true,
+          correcto: "¡Así es! El resultado importa, pero no a costa de las personas.",
+          incorrecto: "Esta afirmación sí es real: el liderazgo ético equilibra la meta con el cuidado de quienes corren junto a ti. Un resultado que lastima al equipo no es un buen liderazgo." }
+      ],
+      conclusionTitulo: "¡Líder!",
+      conclusionCorta: "Demostraste que liderar es servir al equipo: escuchar, reconocer a otros y cuidar tanto el resultado como a las personas.",
+      explicacion: "El liderazgo no consiste en mandar ni en decidirlo todo a solas. Un buen líder pide ideas, admite errores y celebra los logros del grupo. La autoridad no se debilita cuando reconocemos una equivocación: se fortalece la confianza. Y el liderazgo ético se nota cuando cuidamos el bienestar del equipo, no solo la meta. Liderar es, en el fondo, correr con otros y ayudarles a dar lo mejor de sí."
+    },
+    /* ------------- NIVEL 10 · PROYECTO DE VIDA ------------- */
+    {
+      nombre: "Nivel 10 · Mi proyecto de vida",
+      distancia: "10 km", metros: 10000,
+      dimension: "Proyecto de vida",
+      reflexiones: [
+        { tema: "Decisiones pequeñas",
+          texto: "Mi proyecto de vida se construye con decisiones pequeñas y coherentes, no solo con una gran meta lejana.",
+          real: true,
+          correcto: "¡Exacto! Lo que eliges hoy —estudiar, cuidar, relacionarte— va trazando el camino.",
+          incorrecto: "Esta afirmación sí es real: un proyecto de vida no aparece de golpe. Se teje con decisiones cotidianas alineadas con lo que quieres ser." },
+        { tema: "Camino rígido",
+          texto: "Tener un proyecto de vida significa que el camino ya está fijado y no puedo cambiar de rumbo.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. Un proyecto de vida es una brújula, no unos rieles: se puede ajustar cuando aprendes y creces.",
+          incorrecto: "Es una trampa: atarse a un plan inamovible ignora que las personas cambiamos. Revisar y ajustar el rumbo es parte de un proyecto auténtico." },
+        { tema: "Alinear el presente",
+          texto: "Alinear lo que hago hoy (estudio, relaciones, salud) con lo que quiero ser mañana da sentido a mi proyecto de vida.",
+          real: true,
+          correcto: "¡Muy bien! El proyecto de vida se nota en la coherencia entre el día a día y tus sueños.",
+          incorrecto: "Esta afirmación sí es real: cuando lo que hago hoy se parece a quien quiero ser mañana, el proyecto de vida deja de ser un cartel lejano y se vuelve práctica." },
+        { tema: "Éxito solo material",
+          texto: "El éxito de un proyecto de vida se mide únicamente por el dinero y el reconocimiento que alcance.",
+          real: false,
+          correcto: "¡Correcto! Esto NO es real. El dinero y el reconocimiento pueden ser parte, pero no son la única medida de una vida con sentido.",
+          incorrecto: "Es una trampa: reducir el éxito al dinero o a la fama deja por fuera el bienestar, los vínculos, los valores y la coherencia. Un proyecto de vida es más amplio que una cuenta o un aplauso." },
+        { tema: "Revisar y ajustar",
+          texto: "Revisar mis metas, aprender de lo vivido y ajustar el rumbo es parte de un proyecto de vida flexible y auténtico.",
+          real: true,
+          correcto: "¡Así es! Ajustar el rumbo no es traicionar tu sueño: es honrarlo con lo que ahora sabes.",
+          incorrecto: "Esta afirmación sí es real: un proyecto auténtico se revisa. Aprender de lo vivido y corregir el camino lo hace más tuyo, no menos serio." }
+      ],
+      conclusionTitulo: "¡Bitácora en marcha!",
+      conclusionCorta: "Demostraste que tu proyecto de vida se construye hoy, con decisiones coherentes, sentido y la libertad de ajustar el rumbo.",
+      explicacion: "Un proyecto de vida no es un camino rígido ni se mide solo por el dinero o el reconocimiento. Se construye con decisiones pequeñas y coherentes, alineando lo que haces hoy con quien quieres ser mañana. Revisar las metas, aprender de lo vivido y cambiar el rumbo cuando hace falta es parte de un proyecto auténtico y flexible, no una traición a lo que soñaste. Esta carrera termina aquí, pero tu bitácora —emocional, cognitiva, social y vital— sigue en marcha."
     }
   ],
 
   /* --------------------------- PANTALLA FINAL --------------------------- */
   final: {
     titulo: "¡Bitácora completada! 🏆",
-    texto: "Recorriste las dimensiones del ser: emocional, afectiva, cognitiva y social. Este juego es mi bitácora del curso: cada bloque guarda un aprendizaje que hoy hace parte de mí.",
-    explicacion: "Las habilidades para la vida no se aprenden de memoria: se practican todos los días, al reconocer lo que siento, al pensar antes de decidir, al escuchar a otros y al trabajar juntos por un objetivo común. También aprendí a distinguir las ideas equivocadas que a veces escuchamos. Como en una carrera de obstáculos, el progreso llega paso a paso y con constancia, y cada valla y cada ría superada me hacen más fuerte. Me llevo el compromiso de seguir descubriendo mi potencial y de aportar lo mejor de mí a mi entorno y a mis compañeros."
+    texto: "Recorriste 10 niveles y las dimensiones del ser: emocional, afectiva, cognitiva y social. Bajaste a los túneles para enfrentar el miedo, la inseguridad y el error; volviste a la superficie con resiliencia, corriste una ronda rápida, practicaste el liderazgo y cerraste con tu proyecto de vida. Este juego es mi bitácora del curso: cada bloque y cada gel guarda un aprendizaje que hoy hace parte de mí.",
+    explicacion: "Las habilidades para la vida no se aprenden de memoria: se practican todos los días, al reconocer lo que siento, al pensar antes de decidir, al escuchar a otros y al trabajar juntos por un objetivo común. También aprendí a distinguir las ideas equivocadas que a veces escuchamos. Como en una carrera —desde los 1500 m hasta los 10 km, con vallas, rías y puentes que se mueven— el progreso llega paso a paso y con constancia. En los túneles aprendí que el miedo, la inseguridad y el error nos persiguen cuando huimos de ellos, y se disuelven cuando los enfrentamos. Después comprendí que levantarme, liderar con el equipo y construir un proyecto de vida coherente también son formas de seguir corriendo. Me llevo el compromiso de seguir descubriendo mi potencial y de aportar lo mejor de mí a mi entorno y a mis compañeros."
   }
 };
 /* ======================= FIN DE LA CONFIGURACIÓN ======================= */
@@ -330,6 +741,11 @@ const LEVEL_SPECS = [
     hurdles: [21,41,87],
     rias: [[62,2],[114,2]],
     stairs: [[128,1],[129,2],[130,3],[131,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:45,ty:11,pts:150,diff:"facil"},
+      {tx:31,ty:7,pts:150,diff:"medio"},{tx:76,ty:7,pts:200,diff:"dificil"},
+      {tx:102,ty:7,pts:200,diff:"dificil"},{tx:131,ty:6,pts:200,diff:"dificil"}
+    ],
     goal: 138 },
   { width: 165, theme: 1,
     gaps: [],
@@ -339,6 +755,11 @@ const LEVEL_SPECS = [
     hurdles: [23,92],
     rias: [[39,2],[66,2],[120,2]],
     stairs: [[135,1],[136,2],[137,3],[138,4],[139,4]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:86,ty:11,pts:150,diff:"facil"},
+      {tx:33,ty:7,pts:150,diff:"medio"},{tx:54,ty:6,pts:200,diff:"dificil"},
+      {tx:110,ty:7,pts:200,diff:"dificil"},{tx:139,ty:6,pts:200,diff:"dificil"}
+    ],
     goal: 146 },
   { width: 175, theme: 2,
     gaps: [],
@@ -347,12 +768,119 @@ const LEVEL_SPECS = [
     hurdles: [22,70,104,130],
     rias: [[45,2],[94,2],[140,2]],
     stairs: [[150,1],[151,2],[152,3],[153,3]],
-    goal: 160 }
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:88,ty:11,pts:150,diff:"facil"},
+      {tx:36,ty:6,pts:150,diff:"medio"},{tx:59,ty:7,pts:200,diff:"dificil"},
+      {tx:119,ty:7,pts:200,diff:"dificil"},{tx:153,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 160 },
+  { width: 180, theme: 3, monster: [16, 96],
+    bricks: [[11,9,1],[13,9,1],[57,9,1],[59,9,1],[121,9,1],[123,9,1]],
+    blocks: [[12,9],[36,9],[58,9],[88,9],[122,9]],
+    hurdles: [26,70,108,138],
+    rias: [[46,2],[98,2],[146,2]],
+    stairs: [[156,1],[157,2],[158,3],[159,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:80,ty:11,pts:150,diff:"facil"},
+      {tx:37,ty:7,pts:150,diff:"medio"},{tx:59,ty:7,pts:200,diff:"dificil"},
+      {tx:90,ty:7,pts:200,diff:"dificil"},{tx:159,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 166 },
+  { width: 185, theme: 4, monster: [16, 100],
+    bricks: [[11,9,1],[13,9,1],[47,10,5],[85,9,1],[87,9,1]],
+    blocks: [[12,9],[49,6],[70,9],[86,9],[128,9]],
+    hurdles: [24,62,112,140],
+    rias: [[38,2],[78,2],[118,2],[150,2]],
+    stairs: [[160,1],[161,2],[162,3],[163,4],[164,4]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:74,ty:11,pts:150,diff:"facil"},
+      {tx:51,ty:6,pts:150,diff:"medio"},{tx:87,ty:7,pts:200,diff:"dificil"},
+      {tx:130,ty:7,pts:200,diff:"dificil"},{tx:164,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 171 },
+  { width: 195, theme: 5, monster: [16, 80, 132],
+    bricks: [[11,9,1],[13,9,1],[33,10,7],[95,9,1],[97,9,1],[139,9,1],[141,9,1]],
+    blocks: [[12,9],[36,6],[66,9],[96,9],[140,9]],
+    hurdles: [24,56,86,116,150],
+    rias: [[46,2],[74,2],[106,2],[126,2],[160,2]],
+    stairs: [[168,1],[169,2],[170,3],[171,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:70,ty:11,pts:150,diff:"facil"},
+      {tx:38,ty:6,pts:150,diff:"medio"},{tx:97,ty:7,pts:200,diff:"dificil"},
+      {tx:141,ty:7,pts:200,diff:"dificil"},{tx:171,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 178 },
+  { width: 200, theme: 6,
+    gaps: [[30,10],[58,12],[98,11],[140,10]],
+    platforms: [
+      {x:30,y:12,w:5,h:1,ax:5,ay:0,period:4},
+      {x:58,y:12,w:5,h:1,ax:8,ay:0,period:5},
+      {x:98,y:12,w:5,h:1,ax:7,ay:0,period:4.5},
+      {x:139,y:11,w:5,h:1,ax:6,ay:-2,period:4}
+    ],
+    bricks: [[11,9,1],[13,9,1],[48,9,1],[50,9,1],[88,9,1],[90,9,1],[124,9,3]],
+    blocks: [[12,9],[49,9],[89,9],[125,6],[168,9]],
+    hurdles: [22,80],
+    rias: [],
+    stairs: [[178,1],[179,2],[180,3],[181,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:82,ty:11,pts:150,diff:"facil"},
+      {tx:50,ty:7,pts:150,diff:"medio"},{tx:63,ty:7,pts:200,diff:"dificil"},
+      {tx:126,ty:6,pts:200,diff:"dificil"},{tx:181,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 188 },
+  { width: 160, theme: 7, rival: true,
+    bricks: [[11,9,1],[13,9,1],[54,9,1],[56,9,1],[98,9,1],[100,9,1]],
+    blocks: [[12,9],[55,9],[99,9]],
+    hurdles: [28,72,120],
+    rias: [],
+    stairs: [[138,1],[139,2],[140,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:42,ty:11,pts:150,diff:"facil"},
+      {tx:56,ty:7,pts:150,diff:"medio"},{tx:84,ty:7,pts:200,diff:"dificil"},
+      {tx:100,ty:7,pts:200,diff:"dificil"},{tx:140,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 148 },
+  { width: 180, theme: 8,
+    gaps: [[70,8]],
+    platforms: [{x:69,y:12,w:5,h:1,ax:5,ay:0,period:4}],
+    bricks: [[11,9,1],[13,9,1],[40,10,5],[88,9,1],[90,9,1],[130,9,1],[132,9,1]],
+    blocks: [[12,9],[42,6],[89,9],[110,9],[131,9]],
+    hurdles: [24,58,100,148],
+    rias: [[32,2],[118,2]],
+    stairs: [[158,1],[159,2],[160,3],[161,3]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:95,ty:11,pts:150,diff:"facil"},
+      {tx:44,ty:6,pts:150,diff:"medio"},{tx:73,ty:7,pts:200,diff:"dificil"},
+      {tx:132,ty:7,pts:200,diff:"dificil"},{tx:161,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 168 },
+  { width: 190, theme: 9,
+    gaps: [[100,8]],
+    platforms: [{x:99,y:12,w:5,h:1,ax:5,ay:0,period:3.8}],
+    bricks: [[11,9,1],[13,9,1],[48,9,1],[50,9,1],[78,10,7],[140,9,1],[142,9,1]],
+    blocks: [[12,9],[49,9],[81,6],[118,9],[141,9]],
+    hurdles: [28,64,96,156],
+    rias: [[38,2],[108,2]],
+    stairs: [[168,1],[169,2],[170,3],[171,4],[172,4]],
+    gels: [
+      {tx:16,ty:11,pts:100,diff:"facil"},{tx:54,ty:11,pts:150,diff:"facil"},
+      {tx:83,ty:6,pts:150,diff:"medio"},{tx:103,ty:7,pts:200,diff:"dificil"},
+      {tx:142,ty:7,pts:200,diff:"dificil"},{tx:172,ty:6,pts:200,diff:"dificil"}
+    ],
+    goal: 178 }
 ];
 const THEMES = [
   { sky:["#6ec6ff","#bfe8ff"], far:"#7aa7c7", near:"#5cb85c", near2:"#4a9d4a" },
   { sky:["#ff9a5a","#ffd69a"], far:"#a0607a", near:"#6aa84f", near2:"#55903d" },
-  { sky:["#5b4b9a","#e79ac0"], far:"#3e3470", near:"#3f8f6b", near2:"#2f7457" }
+  { sky:["#5b4b9a","#e79ac0"], far:"#3e3470", near:"#3f8f6b", near2:"#2f7457" },
+  { under:true, sky:["#07070d","#1a1428"], far:"#221a33", near:"#2c2240", near2:"#171222", rock:["#3a3347","#2a2435","#4d4560"], light:"#ff9d2e", lamp:"torch" },
+  { under:true, sky:["#03121a","#0d2b33"], far:"#123139", near:"#16404a", near2:"#0b252c", rock:["#2f4a4f","#203539","#46686e"], light:"#7ef0ff", lamp:"crystal" },
+  { under:true, sky:["#120505","#2a0e0e"], far:"#2b1414", near:"#3a1a1a", near2:"#1c0b0b", rock:["#4a3a3a","#332626","#625050"], light:"#ffe066", lamp:"lamp" },
+  { sky:["#c96b3c","#f4c98b"], far:"#8a5a6a", near:"#5a8f4a", near2:"#4a7a3c" },
+  { sky:["#4a90c8","#d4e8f7"], far:"#6a8aaa", near:"#5aaa4a", near2:"#4a933c" },
+  { sky:["#1b4332","#95d5b2"], far:"#2d6a4f", near:"#40916c", near2:"#2d6a4f" },
+  { sky:["#7b2d3b","#f4a261"], far:"#9a3b4a", near:"#6b7f3a", near2:"#52702e" }
 ];
 
 function buildLevel(i) {
@@ -368,12 +896,13 @@ function buildLevel(i) {
     obstacles.push({type:"ria", x0:rx, x1:rx+len+1, done:false, respawn:(rx-3)*T}); });
   [...(s.stairs||[]),...(s.stones||[])].forEach(([sx,h]) => { for (let k=0;k<h;k++) tiles[12-k][sx]="S"; });
   const blocks = s.blocks.map(([bx,by],idx) => { tiles[by][bx]="Q"; return {tx:bx,ty:by,idx,used:false,bump:0}; });
-  // decoración
   const decor = [];
   for (let x = 3; x < s.width - 4; x += 5 + ((x*7)%4)) {
     if (tiles[13][x]==="G" && tiles[12][x]==="." && tiles[13][x+1]==="G") decor.push({x, kind:(x*13)%3});
   }
-  return { w:s.width, tiles, blocks, goal:s.goal, theme:THEMES[s.theme], decor, answered:0, obstacles };
+  const gels = (s.gels||[]).map(g => Object.assign({taken:false}, g));
+  const platforms = (s.platforms||[]).map(pl => Object.assign({}, pl));
+  return { w:s.width, tiles, blocks, goal:s.goal, theme:THEMES[s.theme], decor, answered:0, obstacles, waves:(s.monster||[]).slice(), gels, gelsGot:0, platforms, rival:!!s.rival };
 }
 
 /* ---------- Sprites de pixel art (corredor original) ---------- */
@@ -418,6 +947,19 @@ const SPR = {
   run2: makeSprite([...HEAD,...BODY_A,...LEGS.run2]),
   jump: makeSprite([...HEAD,...BODY_RUN,...LEGS.jump])
 };
+const PAL_R = Object.assign({}, PAL, { b:"#1565c0", o:"#1e88e5", d:"#0d47a1", g:"#90caf9" });
+function makeSpriteP(rows, pal) {
+  const c = document.createElement("canvas"); c.width = 12; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row,y) => [...row].forEach((ch,x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x,y,1,1); } }));
+  return c;
+}
+const SPR_R = {
+  idle: makeSpriteP([...HEAD,...BODY_A,...LEGS.idle], PAL_R),
+  run1: makeSpriteP([...HEAD,...BODY_RUN,...LEGS.run1], PAL_R),
+  run2: makeSpriteP([...HEAD,...BODY_A,...LEGS.run2], PAL_R),
+  jump: makeSpriteP([...HEAD,...BODY_RUN,...LEGS.jump], PAL_R)
+};
 
 /* ---------- Tiles pre-renderizados ---------- */
 function tileCanvas(draw) { const c=document.createElement("canvas"); c.width=T; c.height=T; draw(c.getContext("2d")); return c; }
@@ -433,6 +975,14 @@ const TILE = {
 TILE.ria = tileCanvas(g=>{ r(g,"#1a1a1a",1,4,3,12); r(g,"#1a1a1a",12,4,3,12); r(g,"#0f0f0f",0,14,16,2); for(let i=0;i<4;i++){ r(g, i%2?"#111":"#f5f5f5", i*4,1,4,5); } r(g,"#6d4520",0,6,16,1); });
 TILE.waterTop = [0,1,2,3].map(f => tileCanvas(g=>{ r(g,"#1e88e5",0,4,16,12); r(g,"#64b5f6",0,4,16,2); for(let x=0;x<16;x+=4){ r(g,"#e3f2fd",(x+f)%16,4,2,1); } r(g,"#1565c0",0,12,16,4); }));
 TILE.water = tileCanvas(g=>{ r(g,"#1565c0",0,0,16,16); r(g,"#0d47a1",3,6,4,1); r(g,"#0d47a1",10,11,4,1); });
+const CAVE = {};
+function caveTiles(th) {
+  if (CAVE[th.near]) return CAVE[th.near];
+  const [a,b,c] = th.rock;
+  const top = tileCanvas(g=>{ r(g,b,0,0,16,16); r(g,a,1,1,6,6); r(g,a,8,2,7,5); r(g,a,2,9,8,6); r(g,a,11,9,4,6); r(g,c,0,0,16,2); r(g,c,3,0,2,3); r(g,c,11,0,3,3); });
+  const mid = tileCanvas(g=>{ r(g,b,0,0,16,16); r(g,a,1,1,6,6); r(g,a,8,2,7,5); r(g,a,2,9,8,6); r(g,a,11,9,4,6); });
+  return (CAVE[th.near] = {top, mid});
+}
 const QMARK = [".xxxx.","xx..xx","....xx","...xx.","..xx..","..xx..","......","..xx.."];
 function makeQ(shade) { return tileCanvas(g=>{ r(g,"#7a4a00",0,0,16,16); r(g,shade,1,1,14,14); r(g,"#fff3b0",1,1,14,1); r(g,"#b77800",1,14,14,1);
   r(g,"#7a4a00",2,2,1,1); r(g,"#7a4a00",13,2,1,1); r(g,"#7a4a00",2,13,1,1); r(g,"#7a4a00",13,13,1,1);
@@ -489,27 +1039,75 @@ function crowdCheer(dur = 4) {
     }
   } catch(e) {}
 }
-const SFX = { jump:()=>beep([480,720],0.06), block:()=>beep([660,990],0.08), si:()=>beep([523,659,784,1046],0.1,"triangle",0.08), no:()=>beep([300,220],0.15,"triangle",0.08), win:()=>beep([523,659,784,659,784,1046],0.12,"triangle",0.08), fall:()=>beep([400,300,200],0.1,"sawtooth",0.04), splash:()=>beep([900,500,250],0.07,"sine",0.06), cheer:()=>beep([784,988],0.07,"triangle",0.05) };
+function startGun() {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime, src = actx.createBufferSource(); src.buffer = getNoise();
+    const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(5000,t); lp.frequency.exponentialRampToValueAtTime(300,t+0.4);
+    const g = actx.createGain(); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+    src.connect(lp); lp.connect(g); g.connect(actx.destination); src.start(t); src.stop(t+0.5);
+    const o = actx.createOscillator(), og = actx.createGain(); o.type="triangle"; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(40,t+0.25);
+    og.gain.setValueAtTime(0.5,t); og.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(og); og.connect(actx.destination); o.start(t); o.stop(t+0.32);
+  } catch(e) {}
+}
+const SFX = { jump:()=>beep([480,720],0.06), block:()=>beep([660,990],0.08), si:()=>beep([523,659,784,1046],0.1,"triangle",0.08), no:()=>beep([300,220],0.15,"triangle",0.08), win:()=>beep([523,659,784,659,784,1046],0.12,"triangle",0.08), fall:()=>beep([400,300,200],0.1,"sawtooth",0.04), splash:()=>beep([900,500,250],0.07,"sine",0.06), cheer:()=>beep([784,988],0.07,"triangle",0.05), tick:()=>beep([440],0.12,"square",0.05), growl:()=>beep([110,90,70],0.12,"sawtooth",0.05), dissolve:()=>beep([392,523,659,784,1046,1318],0.09,"sine",0.07), gel:()=>beep([660,880,1174],0.07,"triangle",0.07) };
 
 /* ---------- Estado ---------- */
-const G = { state:"title", levelIndex:0, level:null, cam:0, time:0, toastT:0, particles:[], finishT:0, currentBlock:null, cheers:0, cheerLog:[] };
+const G = { state:"title", levelIndex:0, level:null, cam:0, time:0, toastT:0, particles:[], floaters:[], finishT:0, currentBlock:null, cheers:0, cheerLog:[], cdT:0, paceT:-99, wasRight:false, paceShown:0, paceLog:[], sprintPace:"3:00", hudT:0, modalKind:"block", modalQ:null, catches:0, defeats:[], helpPrev:null, clavePrev:null, menuPrev:null, menuSection:"home", levelScores:[null,null,null,null,null,null,null,null,null,null], totalPts:0, levelPts:0, raceTime:0, raceRunning:false, banked:false, rivalWon:false, playerWonRace:false };
+// Monstruo que persigue al corredor (niveles 4-6)
+const M = { active:false, x:0, y:0, w:18, h:20, wave:0, freeze:0, qi:0, t:0, spawnFx:0, chased:0 };
+const R = { x:0, y:0, w:10, h:18, vx:0, anim:0, finished:false, face:1 };
 const P = { x:0, y:0, w:10, h:18, vx:0, vy:0, onGround:false, face:1, coyote:0, jumpBuf:0, anim:0, safeX:32, safeY:0, inv:0 };
 const keys = { left:false, right:false, jump:false };
-window.__game = { G, P, CONFIG };
+window.__game = { G, P, CONFIG, M, R };
 
 function startLevel(i) {
-  G.levelIndex = i; G.level = buildLevel(i); G.cam = 0; G.particles = []; G.finishT = 0; G.currentBlock = null;
+  if (i === 0) { G.totalPts = 0; G.levelScores = [null,null,null,null,null,null,null,null,null,null]; }
+  G.levelIndex = i; G.level = buildLevel(i); G.cam = 0; G.particles = []; G.floaters = []; G.finishT = 0; G.currentBlock = null;
+  G.levelPts = 0; G.banked = false; G.raceTime = 0; G.raceRunning = false; G.rivalWon = false; G.playerWonRace = false;
   keys.left = keys.right = keys.jump = false; clearPadUI(); $("modal").classList.add("hidden");
-  P.x = 2*T; P.y = 13*T - P.h; P.vx = 0; P.vy = 0; P.face = 1; P.safeX = P.x; P.safeY = P.y;
-  G.state = "play"; hideScreen(); updateHUD(); $("hud").classList.remove("hidden");
+  P.x = 1.5*T; P.y = 13*T - P.h; P.vx = 0; P.vy = 0; P.face = 1; P.safeX = P.x; P.safeY = P.y; P.inv = 0;
+  M.active = false; M.qi = 0; G.paceT = -99; G.wasRight = false; hideMonsterUI(); $("help").classList.add("hidden"); if ($("skipLock")) $("skipLock").classList.add("hidden"); if ($("gameMenu")) $("gameMenu").classList.add("hidden");
+  R.x = 2.4*T; R.y = 13*T - R.h; R.vx = 0; R.anim = 0; R.finished = false; R.face = 1;
+  G.state = "countdown"; G.cdT = 0; hideScreen(); updateHUD(); $("hud").classList.remove("hidden"); showSkip(true); showMenuBtn(true);
   const L = CONFIG.niveles[i];
-  toast(`${L.nombre}<br><small>${L.dimension}</small>`, 2600);
+  toast(`${L.nombre}<br><small>${L.dimension}</small><br>🏁 Distancia: <b>${L.distancia || ""}</b>`, 3000);
+}
+function fmtPace(sec){ sec = Math.round(sec); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
+function currentPace() {
+  if (P.vx < 10) return "—";
+  if (P.vx >= FASTV - 4) return G.sprintPace;
+  if (P.vx <= JOGV) return fmtPace(Math.min(599, 270*JOGV/P.vx));
+  const [m,s] = G.sprintPace.split(":").map(Number), sp = m*60+s;
+  return fmtPace(270 - (P.vx-JOGV)/(FASTV-JOGV)*(270-sp));
+}
+function distText() {
+  const L = CONFIG.niveles[G.levelIndex], lv = G.level, tot = L.metros || 3000;
+  const done = Math.max(0, Math.min(1, (P.x - 1.5*T) / ((lv.goal+1.5)*T - 1.5*T))) * tot;
+  const f = v => tot >= 5000 ? (v/1000).toFixed(1).replace(".",",")+" km" : Math.round(v)+" m";
+  return `🏁 ${f(done)} / ${L.distancia}`;
+}
+function fmtClock(sec){ sec = Math.max(0, Math.floor(sec||0)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
+function fmtPts(n){ const v = Math.max(0, Math.round(Number(n) || 0)); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function metaUnlocked() {
+  const lv = G.level; if (!lv) return false;
+  const qs = lv.answered >= lv.blocks.length;
+  if (lv.rival) return qs;
+  return qs && (lv.gelsGot||0) >= 3;
 }
 function updateHUD() {
   const L = CONFIG.niveles[G.levelIndex], lv = G.level; if (!lv) return;
-  $("hLevel").textContent = L.nombre;
+  $("hLevel").textContent = "N" + (G.levelIndex + 1);
   $("hBlocks").textContent = `❓ ${lv.answered}/${lv.blocks.length}`;
-  $("hGoal").textContent = lv.answered >= lv.blocks.length ? "🏁 Meta abierta" : "🔒 Meta";
+  const ng = (lv.gels||[]).length;
+  $("hGels").textContent = `🧪 ${lv.gelsGot||0}/${ng||6}`;
+  $("hPts").textContent = `⚡ ${G.levelPts||0}`;
+  $("hTotal").textContent = `Σ ${(G.totalPts||0) + (G.levelPts||0)}`;
+  $("hTime").textContent = `⏱ ${fmtClock(G.raceTime)}`;
+  $("hDist").textContent = distText(); $("hPace").textContent = `💨 ${currentPace()} min/km`;
+  $("hGoal").textContent = metaUnlocked() ? "🏁 Meta abierta" : "🔒 Meta";
 }
 let toastTimer = null;
 function toast(html, ms=2000) { const t=$("toast"); t.innerHTML=html; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), ms); }
@@ -519,21 +1117,47 @@ const SOLID = new Set(["G","B","Q","U","S","H","R"]);
 function tileAt(tx,ty){ const lv=G.level; if (ty<0||ty>=ROWS) return "."; if (tx<0||tx>=lv.w) return "S"; return lv.tiles[ty][tx]; }
 function solid(tx,ty){ return SOLID.has(tileAt(tx,ty)); }
 // Carrera automática: trote suave constante; → acelera, ← frena y luego retrocede
-const JOGV=78, FASTV=140, JUMP_BOOST=118, BACKV=-90, ACC=520, AIR=420, GRAV=1500, JUMPV=470, MAXFALL=430;
+const JOGV=68, FASTV=140, JUMP_BOOST=118, BACKV=-90, ACC=520, AIR=420, GRAV=1500, JUMPV=470, MAXFALL=430;
 
 function update(dt) {
   const lv = G.level;
+  if (G.state === "menu") { updateParticles(dt); updateFloaters(dt); return; }
   G.time += dt;
   lv.blocks.forEach(b => { if (b.bump>0) b.bump = Math.max(0,b.bump-dt*6); });
   updateParticles(dt);
+  updateFloaters(dt);
   if (G.state === "finishing") {
     G.finishT += dt; P.vx = Math.max(0, 70 - G.finishT*30); P.face = 1; physics(dt, true);
+    updateRival(dt);
     const gx = (lv.goal+1.5)*T;
     if (G.finishT > 0.7 && G.finishT - dt <= 0.7) confetti(gx, 5*T);
     if (G.finishT > 1.4 && G.finishT - dt <= 1.4) { confetti(gx-3*T, 4*T); confetti(gx+3*T, 4*T); }
-    if (G.finishT > 3.2) showLevelDone();
+    if (G.finishT > 3.2) finishLevelFlow();
     return;
   }
+  if (G.state === "countdown") {
+    const prev = G.cdT; G.cdT += dt; const C = CONFIG.cuentaRegresiva, cd = $("cd");
+    P.vx = 0; physics(dt, true);
+    const steps = [0.35, 1.25, 2.15];
+    steps.forEach((t,k) => { if (prev < t && G.cdT >= t) { cd.textContent = C[k]; cd.className = "show" + (k===2?" go":""); if (k<2) SFX.tick(); else { startGun(); G.state = "play"; G.gunT = G.time; G.raceRunning = true; } } });
+    return;
+  }
+  if (G.gunT !== undefined && G.time - G.gunT > 0.9) { $("cd").className = ""; G.gunT = undefined; }
+  if (G.state === "modal" || G.state === "help") { updateRival(dt); return; }
+  if (G.state !== "play") return;
+
+  // Cambio de ritmo (al pasar a sprint)
+  if (keys.right && !G.wasRight && G.time - G.paceT > 6.5) {
+    G.paceT = G.time; const pr = CONFIG.ritmos[Math.floor(Math.random()*CONFIG.ritmos.length)];
+    G.sprintPace = pr; const tpl = CONFIG.mensajesRitmo[Math.floor(Math.random()*CONFIG.mensajesRitmo.length)];
+    const msg = tpl.replace("{ritmo}", pr); G.paceShown++; G.paceLog.push(msg);
+    const el = document.createElement("div"); el.className = "cheer pace"; el.style.background = "linear-gradient(90deg,#c2410c,#f59e0b)"; el.textContent = msg;
+    const box = $("cheers"); box.appendChild(el); setTimeout(() => el.remove(), 2700); while (box.children.length > 2) box.firstChild.remove();
+  }
+  G.wasRight = keys.right;
+  if (G.raceRunning) G.raceTime += dt;
+  if (G.time - G.hudT > 0.2) { G.hudT = G.time; updateHUD(); }
+  updateMonster(dt);
   if (G.state !== "play") return;
 
   const target = keys.left ? BACKV : (keys.right ? FASTV : JOGV);
@@ -546,15 +1170,30 @@ function update(dt) {
   P.jumpBuf = Math.max(0, P.jumpBuf-dt);
   if (P.jumpBuf>0 && P.coyote>0) { if (P.vx > 20) P.vx = Math.max(P.vx, JUMP_BOOST); P.vy = -JUMPV; P.onGround=false; P.coyote=0; P.jumpBuf=0; SFX.jump(); }
   physics(dt, false);
+  updateGels();
+  updateRival(dt);
 
   // Meta
   const gx = lv.goal*T;
-  const unlocked = lv.answered >= lv.blocks.length;
+  const unlocked = metaUnlocked();
   if (!unlocked && P.x + P.w > gx + 2) {
     P.x = gx + 2 - P.w; P.vx = Math.min(0,P.vx);
-    if (G.time - G.toastT > 2.5) { G.toastT = G.time; toast(`🔒 Golpea todos los bloques ❓ y responde las reflexiones (${lv.answered}/${lv.blocks.length}) para abrir la meta`, 2600); SFX.no(); }
+    if (G.time - G.toastT > 2.5) {
+      G.toastT = G.time;
+      const msg = lv.rival
+        ? `🔒 Responde las reflexiones (${lv.answered}/${lv.blocks.length}) para abrir la meta`
+        : `🔒 Recoge al menos 3 geles 🧪 y responde todas las reflexiones (❓ ${lv.answered}/${lv.blocks.length} · 🧪 ${lv.gelsGot||0}/6) para abrir la meta`;
+      toast(msg, 2600); SFX.no();
+    }
   }
-  if (unlocked && P.x > gx + 1.5*T) { G.state="finishing"; G.finishT=0; SFX.win(); crowdCheer(4.2); confetti(gx+1.5*T, 6*T); toast("🏁 ¡LLEGASTE A LA META! 🎉 ¡El público te ovaciona!", 3000); }
+  if (unlocked && P.x > gx + 1.5*T) {
+    if (M.active) { dissolveFx(); M.active = false; }
+    lv.waves = []; hideMonsterUI();
+    G.playerWonRace = !lv.rival || !R.finished;
+    G.raceRunning = false;
+    G.state="finishing"; G.finishT=0; SFX.win(); crowdCheer(4.2); confetti(gx+1.5*T, 6*T);
+    toast("🏁 ¡LLEGASTE A LA META! 🎉 ¡El público te ovaciona!", 3000);
+  }
 
   // Obstáculos superados -> mensaje flotante
   if (P.onGround) lv.obstacles.forEach(o => { if (!o.done && P.x >= o.x1*T) { o.done = true; celebrate(o.type); } });
@@ -564,6 +1203,7 @@ function update(dt) {
     const o = lv.obstacles.find(o => o.type==="ria" && cx >= o.x0 && cx <= o.x1);
     splash((cx+0.5)*T, 13*T+4); SFX.splash();
     P.x = o ? o.respawn : P.safeX; P.y = 13*T - P.h; P.vx = 0; P.vy = 0; P.inv = 1;
+    if (M.active) { M.x = Math.min(M.x, P.x - 7*T); M.freeze = 1; }
     toast(CONFIG.mensajeAgua, 2200);
     return;
   }
@@ -608,6 +1248,8 @@ function physics(dt, auto) {
     const by = Math.floor((P.y+P.h+1)/T);
     if (solid(l,by) && solid(rr,by)) { P.safeX = P.x; P.safeY = P.y; }
   }
+  applyPlatforms(dt);
+  if (P.onGround && P.onPlat && !auto) { P.safeX = P.x; P.safeY = Math.min(P.y, 13*T - P.h); }
   if (Math.abs(P.vx) > 5 && P.onGround) P.anim += dt*Math.abs(P.vx)/9; 
 }
 
@@ -627,6 +1269,441 @@ function hitBlock(tx, ty) {
   }
 }
 
+/* ---------- Plataformas, geles, rival y extras ---------- */
+function platPos(p, time) {
+  const ang = ((time || 0) / (p.period || 4)) * Math.PI * 2 + (p.phase || 0);
+  return { x: p.x*T + (p.ax||0)*T * Math.sin(ang), y: p.y*T + (p.ay||0)*T * Math.sin(ang), w: (p.w||4)*T, h: (p.h||1)*T };
+}
+function applyPlatforms(dt) {
+  const lv = G.level; P.onPlat = null;
+  if (!lv || !lv.platforms || !lv.platforms.length) return;
+  lv.platforms.forEach(p => {
+    const cur = platPos(p, G.time), prev = platPos(p, G.time - dt);
+    const pvx = (cur.x - prev.x) / dt, pvy = (cur.y - prev.y) / dt;
+    const overlapX = P.x + P.w > cur.x + 1 && P.x < cur.x + cur.w - 1;
+    if (!overlapX) return;
+    const feet = P.y + P.h, prevFeet = feet - P.vy*dt;
+    if (P.vy >= pvy - 40 && prevFeet <= prev.y + 5 && feet >= cur.y - 3 && feet <= cur.y + 14) {
+      P.y = cur.y - P.h; P.vy = 0; P.onGround = true; P.onPlat = p;
+      P.x += pvx * dt;
+      if (P.x < 0) P.x = 0;
+      if (P.x + P.w > lv.w*T) P.x = lv.w*T - P.w;
+    }
+  });
+}
+function updateGels() {
+  const lv = G.level; if (!lv || !lv.gels) return;
+  lv.gels.forEach((g, i) => {
+    if (g.taken) return;
+    const gx = (g.tx + 0.5) * T, gy = (g.ty + 0.5) * T + Math.sin(G.time * 4 + i) * 3;
+    if (P.x + P.w > gx - 7 && P.x < gx + 7 && P.y + P.h > gy - 9 && P.y < gy + 9) {
+      g.taken = true; lv.gelsGot = (lv.gelsGot || 0) + 1; G.levelPts += g.pts;
+      SFX.gel(); sparkle(gx, gy); floatText(gx, gy - 8, "+" + g.pts, g.pts >= 200 ? "#ffcc33" : g.pts >= 150 ? "#ff9f43" : "#67e8f9");
+      updateHUD();
+      if (metaUnlocked() && !lv.rival) toast("🏁 ¡Meta desbloqueada! Corre hacia la meta ➡", 2000);
+      else toast(`🧪 +${g.pts} energía  (${lv.gelsGot}/6)`, 1100);
+    }
+  });
+}
+function updateRival(dt) {
+  const lv = G.level; if (!lv || !lv.rival) return;
+  if (G.state === "countdown") return;
+  const gx = (lv.goal + 1.5) * T;
+  if (R.finished) { R.x = Math.min(R.x, gx); R.vx = 0; return; }
+  const spd = JOGV * 0.80;
+  R.vx = spd; R.x += spd * dt; R.anim += dt * spd / 9; R.y = 13 * T - R.h; R.face = 1;
+  if (R.x > gx) {
+    R.x = gx; R.finished = true;
+    if (G.state === "play" || G.state === "modal" || G.state === "help") {
+      G.rivalWon = true;
+      if (G.time - (G.rivalToastT || 0) > 2) { G.rivalToastT = G.time; toast("😅 ¡El rival llegó a la meta! Sigue: aún puedes sumar puntos y terminar.", 2800); }
+    }
+  }
+}
+function floatText(x, y, text, color) { G.floaters.push({ x, y, text, color: color || "#ffcc33", life: 1.15 }); }
+function updateFloaters(dt) {
+  (G.floaters || []).forEach(f => { f.y -= 28 * dt; f.life -= dt; });
+  G.floaters = (G.floaters || []).filter(f => f.life > 0);
+}
+function raceVerdict() {
+  const lv = G.level, distPx = Math.max(1, (lv.goal + 1.5) * T - 1.5 * T);
+  const expected = distPx / JOGV, ratio = (G.raceTime || expected) / expected, paceSec = 270 * ratio;
+  let msg = CONFIG.ritmoMedio, kind = "medio";
+  if (paceSec <= 240) { msg = CONFIG.ritmoRapido; kind = "rapido"; }
+  else if (paceSec > 330) { msg = CONFIG.ritmoLento; kind = "lento"; }
+  return { paceSec, pace: fmtPace(paceSec), msg, kind, raceTime: G.raceTime };
+}
+function bankLevelPoints() {
+  if (!G.banked) {
+    G.totalPts += (G.levelPts || 0);
+    G.banked = true;
+    if (!G.levelScores) G.levelScores = [null,null,null,null,null,null,null,null,null,null];
+    G.levelScores[G.levelIndex] = G.levelPts || 0;
+  }
+}
+function retryCurrentLevel() {
+  if (G.banked) {
+    G.totalPts -= (G.levelPts || 0);
+    if (G.totalPts < 0) G.totalPts = 0;
+    G.banked = false;
+    if (G.levelScores) G.levelScores[G.levelIndex] = null;
+  }
+  startLevel(G.levelIndex);
+}
+function finishLevelFlow() {
+  const lv = G.level;
+  if (lv.rival && !G.playerWonRace) showSecondPlace(lv.answered >= lv.blocks.length && G.levelPts >= 800);
+  else showLevelDone();
+}
+function showSkip(on) { const b = $("bSkip"); if (b) b.classList.toggle("hidden", !on); }
+function showMenuBtn(on) {
+  const b = $("bMenu");
+  if (b) b.classList.toggle("hidden", !on);
+  if (on) layoutMenuButton();
+}
+function layoutMenuButton() {
+  const btn = $("bMenu");
+  const hud = $("hud");
+  const stage = $("stage");
+  if (!btn || !stage) return;
+  const GAP = 6;
+  if (!hud || hud.classList.contains("hidden")) return;
+  let hudBottom = (hud.offsetTop || 0) + (hud.offsetHeight || 0);
+  if (typeof hud.getBoundingClientRect === "function" && typeof stage.getBoundingClientRect === "function") {
+    const sr = stage.getBoundingClientRect();
+    const hr = hud.getBoundingClientRect();
+    if (hr && hr.height > 1) hudBottom = hr.bottom - sr.top - (stage.clientTop || 0);
+  }
+  if (hudBottom > 1) btn.style.top = Math.round(hudBottom + GAP) + "px";
+}
+function attachMenuLayout() {
+  if (G._menuRO || typeof ResizeObserver === "undefined") return;
+  const hud = $("hud");
+  const stage = $("stage");
+  G._menuRO = new ResizeObserver(() => layoutMenuButton());
+  if (hud) G._menuRO.observe(hud);
+  if (stage) G._menuRO.observe(stage);
+}
+function hideGameMenuUI() {
+  const el = $("gameMenu");
+  if (el) el.classList.add("hidden");
+  const sl = $("skipLock");
+  if (sl) sl.style.pointerEvents = "";
+  const bm = $("bMenu");
+  if (bm) bm.setAttribute("aria-expanded", "false");
+  G.menuSection = "home";
+}
+function openGameMenu() {
+  const ok = ["play","countdown","finishing","levelDone","modal","help","interstitial","secondPlace","clave","final"];
+  if (!ok.includes(G.state)) return false;
+  G.menuPrev = G.state;
+  G.state = "menu";
+  keys.left = keys.right = keys.jump = false;
+  clearPadUI();
+  const sl = $("skipLock");
+  if (sl) sl.style.pointerEvents = "none";
+  const el = $("gameMenu");
+  if (el) el.classList.remove("hidden");
+  const bm = $("bMenu");
+  if (bm) bm.setAttribute("aria-expanded", "true");
+  renderGameMenu("home");
+  const closeBtn = $("bMenuClose");
+  if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (_) {} }
+  return true;
+}
+function closeGameMenu() {
+  const prev = G.menuPrev;
+  hideGameMenuUI();
+  if (prev && prev !== "menu") G.state = prev;
+  else if (G.state === "menu") G.state = "play";
+  G.menuPrev = null;
+  return prev;
+}
+function confirmQuitToTitle() {
+  G.levelScores = [null,null,null,null,null,null,null,null,null,null];
+  G.totalPts = 0;
+  G.levelPts = 0;
+  G.banked = false;
+  G.menuPrev = null;
+  G.clavePrev = null;
+  keys.left = keys.right = keys.jump = false;
+  clearPadUI();
+  hideGameMenuUI();
+  $("modal").classList.add("hidden");
+  $("help").classList.add("hidden");
+  if ($("skipLock")) $("skipLock").classList.add("hidden");
+  hideMonsterUI();
+  showTitle();
+}
+function savedScoreTotal() {
+  return (G.levelScores || []).reduce((s, v) => s + (typeof v === "number" ? v : 0), 0);
+}
+function menuSectionHTML(section) {
+  if (section === "rules") {
+    return `<p>Eres un corredor universitario. Avanza de izquierda a derecha, salta vallas y r\u00edas, responde los bloques de pregunta y recoge geles de energ\u00eda.</p>
+      <ul>
+        <li>Una respuesta incorrecta reinicia el nivel (conservas el puntaje acumulado de niveles ya completados).</li>
+        <li>Los geles suman puntos al recogerlos: el valor aparece entonces como flotante y en el HUD, no sobre el sachet.</li>
+        <li>Hay 6 geles por nivel (1000 puntos en total si los tomas todos). Para pasar, en general bastan 3, junto con todas las preguntas.</li>
+        <li>La meta o SALIDA solo se abre cuando cumples los requisitos del nivel.</li>
+        <li>El cron\u00f3metro de carrera se detiene durante las reflexiones, este men\u00fa y otras pausas, y sigue al volver.</li>
+      </ul>`;
+  }
+  if (section === "reqs") {
+    const rows = (CONFIG.niveles || []).map((L, i) => {
+      const n = i + 1;
+      const req = (n === 8)
+        ? "Las 3 preguntas <b>y</b> (ganar al rival <b>o</b> sumar al menos 800 puntos)."
+        : "Todas las preguntas del nivel <b>y</b> al menos 3 geles. No hay m\u00ednimo de puntos.";
+      return `<tr><th>N${n}</th><td>${esc(L.nombre || ("Nivel " + n))}</td><td>${req}</td></tr>`;
+    }).join("");
+    return `<p>Requisitos exactos para abrir la meta y pasar cada nivel:</p>
+      <table class="score-table"><thead><tr><th></th><th>Nivel</th><th>Para pasar</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="score-note">El nivel 8 (carrera r\u00e1pida) es el \u00fanico con puntaje m\u00ednimo opcional: si no le ganas al rival, necesitas al menos 800 puntos, adem\u00e1s de responder las 3 preguntas.</p>`;
+  }
+  if (section === "scores") {
+    const n = (CONFIG.niveles || []).length;
+    const scores = G.levelScores || [];
+    const saved = savedScoreTotal();
+    const unsaved = G.banked ? 0 : (G.levelPts || 0);
+    const combined = saved + unsaved;
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const L = CONFIG.niveles[i] || {};
+      const val = scores[i];
+      const isHere = G.levelIndex === i;
+      let pts, note, cls = "";
+      if (typeof val === "number") {
+        pts = val + " pts";
+        note = "completado (guardado)";
+      } else if (isHere && !G.banked) {
+        pts = (G.levelPts || 0) + " pts";
+        note = "nivel actual, a\u00fan no guardados";
+        cls = "cur";
+      } else {
+        pts = "\u2014";
+        note = "sin registrar";
+      }
+      rows.push(`<tr class="${cls}"><th>N${i + 1}</th><td>${esc(L.nombre || ("Nivel " + (i + 1)))}</td><td>${pts}</td><td>${note}</td></tr>`);
+    }
+    return `<p>Solo aparecen aqu\u00ed puntajes reales de esta partida. Un nivel omitido o no terminado no inventa puntos.</p>
+      <table class="score-table"><thead><tr><th></th><th>Nivel</th><th>Puntos</th><th>Estado</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+      <div class="score-note">
+        <p><b>Total guardado</b> (niveles ya completados): ${saved} pts</p>
+        <p><b>Nivel actual (no guardados)</b>: ${unsaved} pts${G.banked ? " \u2014 este nivel ya est\u00e1 incluido en el total guardado." : ""}</p>
+        <p><b>Suma actual</b> (guardado + nivel en curso): ${combined} pts</p>
+        <p>El HUD muestra esa suma. Al pulsar \u201cSiguiente nivel\u201d se guarda el puntaje del nivel. \u201cRepetir nivel\u201d lo retira del acumulado para no duplicarlo.</p>
+      </div>`;
+  }
+  if (section === "help") {
+    return `<h3>Controles</h3>
+      <ul>
+        <li>Teclado: flechas o A/D para moverte, espacio o flecha arriba para saltar. Mant\u00e9n derecha para sprint; suelta para trote.</li>
+        <li>T\u00e1ctil: usa los botones de la esquina inferior (atr\u00e1s, trote, sprint y salto).</li>
+        <li>En una pregunta: S\u00ed / No, o las teclas S y N.</li>
+      </ul>
+      <h3>Objetivo</h3>
+      <ul>
+        <li>Responde todos los bloques del nivel y recoge al menos 3 geles (salvo el nivel 8, con su regla especial).</li>
+        <li>Corre hasta la META o SALIDA cuando est\u00e9 abierta.</li>
+        <li>Los puntos de cada gel solo se ven al recogerlo (+puntos flotante y HUD).</li>
+      </ul>
+      <h3>Plataformas y monstruos</h3>
+      <ul>
+        <li>Desde el nivel 7 hay plataformas que se mueven: \u00fasalas para saltos m\u00e1s altos o para cruzar huecos.</li>
+        <li>En los t\u00faneles (niveles 4 a 6) un monstruo puede perseguirte. Si te alcanza, el nivel se reinicia. Enfr\u00e9ntalo con el bot\u00f3n de la escena o la tecla E cuando aparezca.</li>
+      </ul>
+      <h3>Reintentar</h3>
+      <ul>
+        <li>En cada conclusi\u00f3n de nivel puedes pulsar \u201cRepetir nivel\u201d. Eso descuenta el puntaje de ese nivel del acumulado y lo vuelve a empezar, sin duplicar puntos.</li>
+        <li>Una respuesta incorrecta tambi\u00e9n reinicia el nivel en curso.</li>
+      </ul>`;
+  }
+  if (section === "quit") {
+    return `<p>Vas a salir a la portada y <b>se descartar\u00e1 la partida actual</b>.</p>
+      <ul>
+        <li>Se perder\u00e1n los puntos de los niveles ya completados en esta carrera y los del nivel en curso.</li>
+        <li>Tambi\u00e9n se perder\u00e1n preguntas respondidas, geles recogidos, el tiempo de carrera y la posici\u00f3n frente al rival.</li>
+        <li>No hay guardado: no podr\u00e1s retomar esta misma partida.</li>
+      </ul>
+      <p>Si solo quer\u00edas consultar el men\u00fa, vuelve al juego. Nada se borra hasta que confirmes.</p>
+      <div class="quit-actions">
+        <button type="button" class="btn" data-menu="quitNo">Volver al juego</button>
+        <button type="button" class="btn retry" data-menu="quitYes">Salir a la portada</button>
+      </div>`;
+  }
+  const n = (G.levelIndex || 0) + 1;
+  return `<p>Est\u00e1s en el <b>nivel ${n}</b>. Elige una secci\u00f3n. El juego, el cron\u00f3metro y el rival quedan en pausa hasta que cierres el men\u00fa.</p>
+    <div class="menu-nav">
+      <button type="button" data-menu="rules">Reglas del juego</button>
+      <button type="button" data-menu="reqs">Requisitos para pasar</button>
+      <button type="button" data-menu="scores">Puntajes acumulados</button>
+      <button type="button" data-menu="help">Ayuda</button>
+      <button type="button" class="danger" data-menu="quitAsk">Salir</button>
+    </div>`;
+}
+function renderGameMenu(section) {
+  G.menuSection = section || "home";
+  const back = $("bMenuBack");
+  if (back) back.classList.toggle("hidden", G.menuSection === "home");
+  const title = $("gameMenuTitle");
+  const titles = { home: "Men\u00fa", rules: "Reglas", reqs: "Requisitos para pasar", scores: "Puntajes", help: "Ayuda", quit: "\u00bfSalir de la partida?" };
+  if (title) title.textContent = titles[G.menuSection] || "Men\u00fa";
+  const body = $("menuBody");
+  if (body) { body.innerHTML = menuSectionHTML(G.menuSection); body.scrollTop = 0; }
+}
+function handleGameMenuAction(act) {
+  if (act === "close" || act === "quitNo") { closeGameMenu(); return; }
+  if (act === "back") { renderGameMenu("home"); return; }
+  if (act === "rules" || act === "reqs" || act === "scores" || act === "help") { renderGameMenu(act); return; }
+  if (act === "quitAsk") { renderGameMenu("quit"); return; }
+  if (act === "quitYes") { confirmQuitToTitle(); }
+}
+function doSkip() {
+  $("modal").classList.add("hidden"); $("help").classList.add("hidden"); hideMonsterUI();
+  const st = (G.state === "clave" && G.clavePrev) ? G.clavePrev : G.state;
+  if (st === "interstitial") { startLevel(6); return; }
+  const i = G.levelIndex, last = i >= CONFIG.niveles.length - 1;
+  if (st === "levelDone") {
+    if (last) showFinal();
+    else if (i === 5) showSuperado();
+    else startLevel(i + 1);
+    return;
+  }
+  if (last) showFinal();
+  else if (i === 5) showSuperado();
+  else startLevel(i + 1);
+}
+function tryAdvance(pw) {
+  if (String(pw ?? "").replace(/\s+/g, "") !== "3022") return false;
+  doSkip();
+  return true;
+}
+function openSkipLock() {
+  const ok = ["play","countdown","finishing","levelDone","modal","help","interstitial","secondPlace"];
+  if (!ok.includes(G.state)) return;
+  G.clavePrev = G.state;
+  G.state = "clave";
+  keys.left = keys.right = keys.jump = false;
+  clearPadUI();
+  const err = $("skipLockErr"); if (err) err.classList.add("hidden");
+  const inp = $("skipLockInput"); if (inp) inp.value = "";
+  $("skipLock").classList.remove("hidden");
+  requestAnimationFrame(() => {
+    if (!inp) return;
+    try { inp.focus({preventScroll:true}); } catch (_) { try { inp.focus(); } catch (__) {} }
+  });
+}
+function closeSkipLock() {
+  const el = $("skipLock"); if (el) el.classList.add("hidden");
+  const inp = $("skipLockInput"); if (inp) inp.value = "";
+  const err = $("skipLockErr"); if (err) err.classList.add("hidden");
+}
+function cancelSkipLock() {
+  const prev = G.clavePrev;
+  closeSkipLock();
+  if (prev && prev !== "clave") G.state = prev;
+  G.clavePrev = null;
+}
+function submitSkipLock() {
+  if (G.state !== "clave") return false;
+  const inp = $("skipLockInput");
+  const pw = inp ? inp.value : "";
+  if (!tryAdvance(pw)) {
+    const err = $("skipLockErr"); if (err) err.classList.remove("hidden");
+    toast("Clave incorrecta", 1600);
+    if (inp) {
+      inp.value = "";
+      try { inp.focus({preventScroll:true}); } catch (_) { try { inp.focus(); } catch (__) {} }
+    }
+    return false;
+  }
+  closeSkipLock();
+  G.clavePrev = null;
+  return true;
+}
+
+/* ---------- Monstruo ---------- */
+function monCfg(){ return CONFIG.niveles[G.levelIndex].monstruo; }
+function spawnMonster(back) {
+  const m = monCfg(); if (!m) return;
+  M.active = true; M.x = Math.max(-2*T, P.x - back); M.y = 13*T - M.h; M.freeze = 0.6; M.spawnFx = 1; M.chased = 0;
+  $("mbText").textContent = m.banner; $("mbanner").classList.remove("hidden"); $("bFace").classList.remove("hidden");
+  SFX.growl();
+}
+function hideMonsterUI(){ $("mbanner").classList.add("hidden"); $("bFace").classList.add("hidden"); }
+function updateMonster(dt) {
+  const lv = G.level, m = monCfg(); if (!m) return;
+  if (!M.active) {
+    if (lv.waves.length && P.x > lv.waves[0]*T && lv.answered < 99) { lv.waves.shift(); M.wave++; spawnMonster(11*T); }
+    return;
+  }
+  M.t += dt; M.spawnFx = Math.max(0, M.spawnFx - dt);
+  const gap = P.x - (M.x + M.w);
+  // Lejos: casi tan rápido como el sprint. Cerca: un poco más rápido que el trote.
+  const sp = gap > 7*T ? 132 : (gap > 0 ? 92 : 70);
+  if (M.freeze > 0) M.freeze -= dt; else { M.x += sp*dt; M.chased += dt; }
+  // ¿pisotón o atrapado?
+  const ox = P.x + P.w > M.x + 2 && P.x < M.x + M.w - 2;
+  const oy = P.y + P.h > M.y + 3 && P.y < M.y + M.h;
+  if (ox && oy) {
+    if (P.vy > 40 && P.y + P.h <= M.y + 10) return stompMonster();
+    if (P.inv > 0) return;
+    caught();
+  }
+}
+function dissolveFx() {
+  const cx = M.x + M.w/2, cy = M.y + M.h/2, cols = { miedo:["#c4b5fd","#ede9fe","#fff"], inseguridad:["#7ef0ff","#e0f7ff","#fff"], error:["#ff4d4d","#ffcc33","#fff"] }[monCfg().tipo];
+  for (let i=0;i<60;i++) { const a = Math.random()*7, v = 30+Math.random()*120; G.particles.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:1+Math.random(),c:cols[i%3],s:2}); }
+}
+function monsterQuestion() { const q = monCfg().preguntas; return q[(M.qi++) % q.length]; }
+function openMonsterModal(kind) {
+  const m = monCfg(); keys.left = keys.right = keys.jump = false; clearPadUI();
+  G.state = "modal"; G.modalKind = kind; G.modalQ = monsterQuestion();
+  $("mBadge").textContent = kind === "stomp" ? "Pisotón · ¿Lo vences para siempre?" : "💪 Enfrentar · Pregunta de reflexión";
+  if (kind === "stomp") { $("mPre").textContent = CONFIG.mensajePisoton; $("mPre").classList.remove("hidden"); } else $("mPre").classList.add("hidden");
+  $("mText").textContent = "«" + G.modalQ.texto + "»"; $("mQuestion").textContent = CONFIG.pregunta;
+  $("mAsk").classList.remove("hidden"); $("mDone").classList.add("hidden"); $("mWrong").classList.add("hidden");
+  $("modal").classList.remove("hidden"); $("modalCard").scrollTop = 0;
+}
+function faceMonster() { if (G.state !== "play" || !M.active) return; openMonsterModal("face"); }
+function stompMonster() {
+  dissolveFx(); SFX.jump(); P.vy = -300; M.active = false; hideMonsterUI(); G.defeats.push("stomp");
+  setTimeout(() => openMonsterModal("stomp"), 250); G.state = "modal";
+}
+function caught() {
+  G.catches++; SFX.no(); G.state = "modal"; G.modalKind = "caught"; keys.left = keys.right = keys.jump = false; clearPadUI();
+  $("mBadge").textContent = "¡Te alcanzó!"; $("mPre").classList.add("hidden");
+  $("mText").textContent = "«" + monCfg().banner + "»";
+  $("mAsk").classList.add("hidden"); $("mDone").classList.add("hidden");
+  $("mUpss").textContent = "😱 " + CONFIG.mensajeAtrapado; $("mWrongText").textContent = monCfg().habilidad;
+  $("bRetry").textContent = CONFIG.botonReiniciar; $("mWrong").classList.remove("hidden"); $("modal").classList.remove("hidden");
+  const c = $("modalCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+}
+function monsterContinue(correct) {
+  $("modal").classList.add("hidden"); $("mPre").classList.add("hidden"); G.state = "play";
+  const k = G.modalKind; G.modalKind = "block";
+  if (correct) {
+    if (k === "face") { dissolveFx(); M.active = false; hideMonsterUI(); G.defeats.push("face"); }
+    SFX.dissolve(); toast("✨ " + CONFIG.mensajeVencido, 2600);
+  } else {
+    if (k === "stomp") spawnMonster(9*T);          // vuelve a aparecer detrás
+    else { M.x = Math.max(M.x, P.x - 3.5*T); M.freeze = 1.2; } // se acerca
+    toast("👀 ¡Sigue persiguiéndote! Corre y vuelve a enfrentarlo.", 2200);
+  }
+}
+function openHelp() {
+  const m = monCfg(); if (!m) return;
+  G.helpPrev = G.state; if (G.state === "play") G.state = "help"; keys.left = keys.right = keys.jump = false; clearPadUI();
+  $("helpCard").innerHTML = `<span class="badge">¿Cómo vencerlo?</span><h2>${esc(m.banner)}</h2>
+    <p>${esc(m.ayuda)}</p><div class="msgsi"><p><b>🧠 Habilidad para la vida:</b> ${esc(m.habilidad)}</p></div>
+    <div class="btns" style="margin-top:12px"><button class="btn go" id="bHelpOk">Entendido ▶</button></div>`;
+  $("help").classList.remove("hidden"); $("bHelpOk").addEventListener("click", closeHelp); setTimeout(()=>$("bHelpOk").focus(),50);
+}
+function closeHelp() { $("help").classList.add("hidden"); if (G.state === "help") G.state = "play"; if (M.active) M.freeze = Math.max(M.freeze, 0.8); }
+$("bHow").addEventListener("click", openHelp);
+$("bFace").addEventListener("click", e => { e.preventDefault(); faceMonster(); });
+
 /* ---------- Partículas ---------- */
 function splash(x,y){ for(let i=0;i<22;i++) G.particles.push({x,y,vx:(Math.random()-0.5)*120,vy:-Math.random()*220-60,life:0.8,c:i%2?"#90caf9":"#e3f2fd",s:2}); }
 function celebrate(type) {
@@ -645,6 +1722,7 @@ function updateParticles(dt){ G.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;
 /* ---------- Modal de reflexión ---------- */
 function openModal(b) {
   const L = CONFIG.niveles[G.levelIndex], R = L.reflexiones[b.idx] || {texto:"(Afirmación sin texto)",real:true,correcto:"",incorrecto:""};
+  G.modalKind = "block"; G.modalQ = R; $("mPre").classList.add("hidden");
   $("mBadge").textContent = `${L.dimension} · Bloque ${b.idx+1} de ${G.level.blocks.length}`;
   $("mText").textContent = "«" + R.texto + "»";
   $("mQuestion").textContent = CONFIG.pregunta;
@@ -653,8 +1731,10 @@ function openModal(b) {
   $("modalCard").scrollTop = 0;
 }
 function answer(yes) {
-  const b = G.currentBlock; if (!b || G.state !== "modal" || $("mAsk").classList.contains("hidden")) return;
-  const R = CONFIG.niveles[G.levelIndex].reflexiones[b.idx];
+  if (G.state !== "modal" || $("mAsk").classList.contains("hidden")) return;
+  const mon = G.modalKind === "face" || G.modalKind === "stomp";
+  const b = G.currentBlock; if (!mon && !b) return;
+  const R = mon ? G.modalQ : CONFIG.niveles[G.levelIndex].reflexiones[b.idx];
   const correct = (yes === (R.real !== false));
   $("mAsk").classList.add("hidden");
   if (correct) {
@@ -664,21 +1744,26 @@ function answer(yes) {
     $("bCont").focus();
   } else {
     SFX.no();
-    $("mUpss").textContent = "❌ " + CONFIG.mensajeError;
+    $("mUpss").textContent = "❌ " + (mon ? CONFIG.mensajeMonstruoError : CONFIG.mensajeError);
     $("mWrongText").textContent = R.incorrecto || "";
-    $("bRetry").textContent = CONFIG.botonReiniciar;
+    $("bRetry").textContent = mon ? "Continuar ▶" : CONFIG.botonReiniciar;
     $("mWrong").classList.remove("hidden");
     const c = $("modalCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
     $("bRetry").focus();
   }
 }
-function restartLevel() { $("modal").classList.add("hidden"); startLevel(G.levelIndex); }
+function restartLevel() {
+  if (G.modalKind === "face" || G.modalKind === "stomp") return monsterContinue(false);
+  G.modalKind = "block"; $("modal").classList.add("hidden"); startLevel(G.levelIndex);
+}
 function closeModal() {
+  if (G.modalKind === "face" || G.modalKind === "stomp") return monsterContinue(true);
   const b = G.currentBlock, lv = G.level; if (!b) return;
   b.used = true; lv.tiles[b.ty][b.tx] = "U"; lv.answered++;
   G.currentBlock = null; $("modal").classList.add("hidden"); G.state = "play"; updateHUD();
   sparkle((b.tx+0.5)*T, b.ty*T);
-  if (lv.answered >= lv.blocks.length) { toast("🏁 ¡Meta desbloqueada! Corre hacia la meta ➡", 2600); SFX.win(); }
+  if (metaUnlocked()) { toast("🏁 ¡Meta desbloqueada! Corre hacia la meta ➡", 2600); SFX.win(); }
+  else if (lv.answered >= lv.blocks.length) toast(`🧪 Ya respondiste las reflexiones. Recoge al menos 3 geles (${lv.gelsGot||0}/6) para abrir la meta`, 2400);
   else toast(`¡Bien! Te faltan ${lv.blocks.length - lv.answered} bloque(s) ❓`, 1600);
 }
 $("bSi").addEventListener("click", () => answer(true));
@@ -690,46 +1775,90 @@ $("bRetry").addEventListener("click", restartLevel);
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function showScreen(html, btnId, fn) {
   $("screenCard").innerHTML = html; $("screen").classList.remove("hidden"); $("screenCard").scrollTop = 0;
-  if (btnId) { const b=$(btnId); b.addEventListener("click", fn); setTimeout(()=>b.focus(),50); }
+  const retry = $("bRetryLevel");
+  if (retry) retry.addEventListener("click", retryCurrentLevel);
+  if (btnId) { const b=$(btnId); b.addEventListener("click", fn); setTimeout(()=>{ try{b.focus({preventScroll:true});}catch(e){b.focus();} $("screenCard").scrollTop=0; },50); }
 }
 function hideScreen(){ $("screen").classList.add("hidden"); }
 function showTitle() {
-  G.state = "title"; $("hud").classList.add("hidden");
+  G.state = "title"; $("hud").classList.add("hidden"); showSkip(false); showMenuBtn(false); if ($("gameMenu")) $("gameMenu").classList.add("hidden");
   const portrait = innerHeight > innerWidth && isTouch;
   showScreen(`
     <span class="badge">${esc(CONFIG.universidad)} · Trabajo final</span>
     <h1>🏃 ${esc(CONFIG.tituloJuego)}</h1>
     <p class="sub"><b>${esc(CONFIG.curso)}</b></p>
     ${CONFIG.autor ? `<p class="sub">Autor(a): ${esc(CONFIG.autor)}</p>` : ""}
-    <p>Nuestro corredor avanza solo, como en una carrera de obstáculos: salta las <b>vallas</b> y las <b>rías</b> 💦. Golpea desde abajo cada bloque <b>❓</b> y responde <b>${esc(CONFIG.pregunta)}</b> Ojo: algunas afirmaciones son reales y otras son trampas. Si te equivocas, ¡el nivel comienza de nuevo! La meta 🏁 se abre cuando respondas bien los 5 bloques del nivel.</p>
+    <p>Nuestro corredor avanza solo, como en una carrera de obstáculos: salta las <b>vallas</b> y las <b>rías</b> 💦. Recoge los <b>geles de energía</b> 🧪 (hasta 6 por nivel) y golpea desde abajo cada bloque <b>❓</b> para responder <b>${esc(CONFIG.pregunta)}</b>. Ojo: algunas afirmaciones son reales y otras son trampas. Si te equivocas, ¡el nivel comienza de nuevo! La meta 🏁 se abre cuando respondas bien todos los bloques y recojas al menos <b>3 geles</b>.</p>
     <div class="howto">
       <div>💻 <b>Computador</b><br><kbd>→</kbd>/<kbd>D</kbd> acelerar · <kbd>←</kbd>/<kbd>A</kbd> frenar (mantén para retroceder)<br><kbd>Espacio</kbd>, <kbd>↑</kbd> o <kbd>W</kbd> para saltar</div>
       <div>📱 <b>Celular</b><br>▶ acelerar · ◀ frenar o retroceder · <b>SALTAR</b> para saltar.${portrait ? "<br>Tip: gira el teléfono para ver más del nivel." : ""}</div>
     </div>
-    <p class="sub">Nivel 1: emocional y afectivo · Nivel 2: cognitivo · Nivel 3: social</p>
+    <p>🏁 Cada nivel empieza en la puerta de <b>SALIDA</b> con «En sus marcas… listos… ¡fuera!». Las distancias van desde los <b>1500 m</b> hasta los <b>10 km</b>. Acelera para hacer <b>cambios de ritmo</b> ⏱. El cronómetro se pausa mientras lees una reflexión.</p>
+    <p>🕳️ En los niveles 4, 5 y 6 bajas a los <b>túneles</b> y algo te persigue… Enfréntalo con <b>💪 Enfrentar</b> (tecla <kbd>E</kbd>) o saltando encima. ¡Si te alcanza, el nivel vuelve a empezar!</p>
+    <p>🌉 Después de los túneles vuelves a la superficie: en el nivel 7 cruzarás <b>puentes que se mueven</b>; en el nivel 8 correrás una <b>ronda rápida de 1500 m</b> contra otro atleta (pasas si le ganas o sumas al menos 800 puntos); los niveles 9 y 10 cierran con liderazgo y tu proyecto de vida.</p>
+    <p class="sub"><b>10 niveles:</b> ${CONFIG.niveles.map((L,i)=>`N${i+1} ${esc(L.dimension)} (${esc(L.distancia||"")})`).join(" · ")}</p>
     <div class="btns"><button class="btn go" id="bStart">▶ Comenzar</button></div>`, "bStart", () => { beep([1],0.01); startLevel(0); });
 }
 function showLevelDone() {
-  G.state = "levelDone"; $("hud").classList.add("hidden");
-  const i = G.levelIndex, L = CONFIG.niveles[i], last = i === CONFIG.niveles.length-1;
+  G.state = "levelDone"; $("hud").classList.add("hidden"); showSkip(true); showMenuBtn(true);
+  bankLevelPoints();
+  const i = G.levelIndex, L = CONFIG.niveles[i], last = i === CONFIG.niveles.length-1, lv = G.level, v = raceVerdict();
   showScreen(`
-    <span class="badge">${esc(L.nombre)} · completado</span>
+    <span class="badge">${esc(L.nombre)} · ${esc(L.distancia||"")} · completado (${i+1}/${CONFIG.niveles.length})</span>
     <h1>${esc(L.conclusionTitulo)} 🎉</h1>
     <h2>${esc(L.conclusionCorta)}</h2>
+    <p>🧪 Geles: <b>${lv.gelsGot||0}/6</b> · ⚡ Puntos: <b>${G.levelPts}</b> · Acumulado: <b>${G.totalPts}</b><br>⏱ Tiempo: <b>${fmtClock(G.raceTime)}</b> · Ritmo medio: <b>${v.pace} min/km</b><br><b>${esc(v.msg)}</b></p>
     <p style="text-align:left">${esc(L.explicacion)}</p>
     <p class="sub" style="text-align:left;margin-top:12px"><b>Las afirmaciones de este nivel y su respuesta correcta:</b></p>
     <ul class="list">${L.reflexiones.map(r=>{ const real = r.real !== false; return `<li class="${real?"si":"no"}">«${esc(r.texto)}» <span class="ans ${real?"si":"no"}">${real?"Sí, es real":"No, no es real"}</span></li>`; }).join("")}</ul>
-    <div class="btns"><button class="btn go" id="bNext">${last ? "Ver conclusión final 🏆" : "Siguiente nivel ▶"}</button></div>`,
-    "bNext", () => last ? showFinal() : startLevel(i+1));
+    ${L.monstruo ? `<p class="sub" style="text-align:left"><b>Lo que te perseguía:</b> ${esc(L.monstruo.habilidad)}</p>` : ""}
+    <div class="btns">
+      <button class="btn retry" type="button" id="bRetryLevel">Repetir nivel</button>
+      <button class="btn go" type="button" id="bNext">${last ? "Ver conclusión final 🏆" : (i===5 ? "Continuar a la superficie ▶" : "Siguiente nivel ▶")}</button>
+    </div>`,
+    "bNext", () => last ? showFinal() : (i === 5 ? showSuperado() : startLevel(i+1)));
+}
+function showSuperado() {
+  G.state = "interstitial"; $("hud").classList.add("hidden"); showSkip(true); showMenuBtn(true);
+  showScreen(`
+    <span class="badge">Tras los túneles</span>
+    <h1>${esc(CONFIG.superadoTitulo)}</h1>
+    <p style="text-align:left">${esc(CONFIG.superadoTexto)}</p>
+    <div class="btns"><button class="btn go" id="bSurface">${esc(CONFIG.superadoBoton)}</button></div>`,
+    "bSurface", () => startLevel(6));
+}
+function showSecondPlace(canContinue) {
+  G.state = "secondPlace"; $("hud").classList.add("hidden"); showSkip(true); showMenuBtn(true);
+  const L = CONFIG.niveles[G.levelIndex], lv = G.level, v = raceVerdict();
+  showScreen(`
+    <span class="badge">${esc(L.nombre)} · ${esc(L.distancia||"")}</span>
+    <h1>${esc(CONFIG.rivalSegundoTitulo)}</h1>
+    <p>${esc(CONFIG.rivalSegundoTexto)}</p>
+    <p class="sub">🧪 Geles: ${lv.gelsGot||0}/6 · ⚡ ${G.levelPts} puntos · ⏱ ${fmtClock(G.raceTime)} · ${esc(v.pace)} min/km</p>
+    <div class="btns">
+      <button class="btn retry" id="bRivRetry">${esc(CONFIG.rivalReintentar)}</button>
+      ${canContinue ? `<button class="btn go" id="bRivGo">${esc(CONFIG.rivalContinuar)}</button>` : ""}
+    </div>`,
+    "bRivRetry", () => startLevel(G.levelIndex));
+  if (canContinue) $("bRivGo").addEventListener("click", () => showLevelDone());
 }
 function showFinal() {
-  G.state = "final"; $("hud").classList.add("hidden");
+  G.state = "final"; $("hud").classList.add("hidden"); showSkip(false); showMenuBtn(true);
+  const scores = G.levelScores || [];
+  const total = savedScoreTotal();
+  const maxTotal = (CONFIG.niveles || []).length * 1000;
+  const rows = CONFIG.niveles.map((L, i) => {
+    const pts = typeof scores[i] === "number" ? scores[i] : 0;
+    const temas = (L.reflexiones || []).filter(r => r.real !== false).map(r => esc(r.tema || "")).join(", ");
+    return `<li><b>N${i + 1} · ${esc(L.dimension)} (${esc(L.distancia || "")}): <span class="lvl-score">${pts}/1000</span></b> ${temas}</li>`;
+  }).join("");
   showScreen(`
     <span class="badge">${esc(CONFIG.curso)}</span>
     <h1>${esc(CONFIG.final.titulo)}</h1>
+    <p class="final-total">Puntaje total: <b>${fmtPts(total)} / ${fmtPts(maxTotal)}</b></p>
     <h2>${esc(CONFIG.final.texto)}</h2>
     <p style="text-align:left">${esc(CONFIG.final.explicacion)}</p>
-    <ul class="list">${CONFIG.niveles.map(L=>`<li><b>${esc(L.dimension)}:</b> ${L.reflexiones.filter(r=>r.real!==false).map(r=>esc(r.tema||"")).join(", ")}</li>`).join("")}</ul>
+    <ul class="list">${rows}</ul>
     ${CONFIG.autor ? `<p class="sub">${esc(CONFIG.autor)} · ${esc(CONFIG.universidad)}</p>` : ""}
     <div class="btns"><button class="btn go" id="bAgain">🔁 Jugar de nuevo</button></div>`, "bAgain", () => startLevel(0));
   confetti(G.cam + 200, 60);
@@ -744,11 +1873,13 @@ function resize() {
   SCALE = Math.min(VH / WORLD_H, VW / (12*T));
   if (VW / SCALE > 46*T) SCALE = VW / (46*T); // pantallas muy anchas
   OFFY = VH - WORLD_H*SCALE;
+  layoutMenuButton();
 }
 addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(resize, 200));
 
 function drawBackground(lv, viewW) {
   const th = lv ? lv.theme : THEMES[0];
+  if (th.under) return drawCave(th, viewW);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const gr = ctx.createLinearGradient(0,0,0,VH); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
   ctx.fillStyle = gr; ctx.fillRect(0,0,VW,VH);
@@ -773,6 +1904,88 @@ function drawBackground(lv, viewW) {
   });
 }
 
+function drawCave(th, viewW) {
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const gr = ctx.createLinearGradient(0,0,0,VH); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
+  ctx.fillStyle = gr; ctx.fillRect(0,0,VW,VH);
+  const S = SCALE*DPR, cam = G.cam; ctx.setTransform(S,0,0,S,0,OFFY*DPR);
+  const topY = -OFFY/SCALE;
+  // pared lejana con arcos (túnel)
+  ctx.fillStyle = th.far;
+  for (let x = -((cam*0.3)%96) - 96; x < viewW + 96; x += 96) { ctx.beginPath(); ctx.moveTo(x, 13*T); ctx.lineTo(x, 5*T); ctx.arc(x+48, 5*T, 48, Math.PI, 0); ctx.lineTo(x+96, 13*T); ctx.fill(); }
+  ctx.fillStyle = th.near2;
+  for (let x = -((cam*0.3)%96) - 96; x < viewW + 96; x += 96) { ctx.fillRect(x+40, 4*T, 16, 9*T); }
+  // techo con estalactitas
+  ctx.fillStyle = th.near; ctx.fillRect(0, topY-10, viewW, 2.2*T - topY + 10);
+  ctx.beginPath(); ctx.moveTo(0, 2.2*T);
+  for (let x = 0; x <= viewW + 12; x += 6) { const wx = x + cam*0.8; const h = 6 + 10*Math.max(0,Math.sin(wx*0.09)) + 18*Math.max(0,Math.sin(wx*0.023+2))**3; ctx.lineTo(x, 2.2*T + h); ctx.lineTo(x+3, 2.2*T); }
+  ctx.lineTo(viewW, 2.2*T); ctx.fill();
+  // gotas
+  ctx.fillStyle = "rgba(160,200,255,.5)";
+  for (let i=0;i<8;i++){ const x = ((i*131 - cam*0.8) % (viewW+50) + viewW+50) % (viewW+50); const y = 2.6*T + ((G.time*60 + i*47) % (10*T)); ctx.fillRect(x, y, 1, 3); }
+  // luces (antorchas / cristales / lámparas)
+  for (let x = -((cam)%128) + 40; x < viewW + 40; x += 128) {
+    const fl = 0.7 + 0.3*Math.sin(G.time*13 + x) * Math.sin(G.time*7);
+    const rg = ctx.createRadialGradient(x, 7*T, 2, x, 7*T, 60); rg.addColorStop(0, th.light + "88"); rg.addColorStop(1, th.light + "00");
+    ctx.globalAlpha = fl; ctx.fillStyle = rg; ctx.fillRect(x-60, 7*T-60, 120, 120); ctx.globalAlpha = 1;
+    if (th.lamp === "torch") { r(ctx,"#5a3a1a",x-1,7*T,3,12); ctx.fillStyle="#ffcc33"; ctx.beginPath(); ctx.arc(x+0.5,7*T-2,3+fl,0,7); ctx.fill(); ctx.fillStyle="#ff5a1f"; ctx.beginPath(); ctx.arc(x+0.5,7*T-4,2,0,7); ctx.fill(); }
+    else if (th.lamp === "crystal") { ctx.fillStyle = th.light; ctx.beginPath(); ctx.moveTo(x,7*T-8); ctx.lineTo(x+4,7*T); ctx.lineTo(x,7*T+6); ctx.lineTo(x-4,7*T); ctx.fill(); ctx.fillStyle="#fff"; ctx.fillRect(x-1,7*T-3,1,4); }
+    else { r(ctx,"#222",x,2.2*T,1,4.6*T-2.2*T+40); r(ctx,"#333",x-4,7*T-4,9,4); ctx.fillStyle = th.light; ctx.beginPath(); ctx.arc(x+0.5,7*T+1,3*fl+1,0,Math.PI); ctx.fill(); }
+  }
+}
+function drawStartArch() {
+  // Misma estructura visual que la meta, con texto SALIDA
+  const gx = 2*T, lx = gx, rx = gx + 3*T, topY = 6*T;
+  r(ctx,"#e0e0e0",lx,topY,4,13*T-topY); r(ctx,"#e0e0e0",rx,topY,4,13*T-topY);
+  r(ctx,"#9e9e9e",lx+3,topY,1,13*T-topY); r(ctx,"#9e9e9e",rx+3,topY,1,13*T-topY);
+  r(ctx,"#16a34a", lx-2, topY-14, 3*T+8, 14);
+  ctx.fillStyle="#fff"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("SALIDA", lx+1.5*T+2, topY-7);
+  // bandera a cuadros (siempre "abierta")
+  const fx = rx+4, fy = topY-30, wave = Math.sin(G.time*6)*2;
+  r(ctx,"#555",rx+1,topY-34,2,20);
+  for (let i=0;i<4;i++) for (let j=0;j<3;j++) { ctx.fillStyle = (i+j)%2 ? "#111" : "#fff"; ctx.fillRect(fx+i*4, fy+j*4 + wave*(i/4), 4, 4); }
+  // cinta de salida a cuadros
+  for (let s=0;s<6;s++){ r(ctx, s%2?"#111":"#fff", lx+4+s*7.3, 13*T-2, 7.3, 2); }
+  ctx.textBaseline="alphabetic";
+}
+function drawMonster() {
+  if (!M.active) return; const m = monCfg(); if (!m) return;
+  const t = M.t, x = Math.round(M.x), y = Math.round(M.y), w = M.w, h = M.h;
+  ctx.save();
+  if (M.spawnFx > 0) ctx.globalAlpha = 1 - M.spawnFx*0.7;
+  if (m.tipo === "miedo") {
+    const fy = y - 3 + Math.sin(t*4)*2;
+    ctx.globalAlpha *= 0.55 + 0.25*Math.sin(t*7);
+    ctx.fillStyle = "#1a1030"; ctx.beginPath(); ctx.arc(x+w/2, fy+8, 9, Math.PI, 0); ctx.lineTo(x+w, fy+h);
+    for (let k=4;k>=0;k--) ctx.lineTo(x + k*w/4 + (k%2?0:2), fy + h - (k%2?4:0) + Math.sin(t*8+k)*1.5);
+    ctx.fill();
+    ctx.fillStyle = "rgba(124,58,237,.45)"; ctx.beginPath(); ctx.arc(x+w/2, fy+10, 13, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillRect(x+w/2+1, fy+6, 3, 4); ctx.fillRect(x+w/2+6, fy+6, 3, 4);
+    ctx.fillStyle = "#e11d48"; ctx.fillRect(x+w/2+2, fy+8, 1, 1); ctx.fillRect(x+w/2+7, fy+8, 1, 1);
+    ctx.fillStyle = "#000"; ctx.fillRect(x+w/2+2, fy+13, 6, 2);
+  } else if (m.tipo === "inseguridad") {
+    const sc = 0.75 + 0.3*Math.sin(t*3.1) * Math.sin(t*1.3+1), shx = Math.sin(t*40)*1.2;
+    const cx = x + w/2 + shx, by = y + h, rw = 10*sc + 2, rh = 11*sc + 3;
+    ctx.fillStyle = "#9fb6c2"; ctx.beginPath(); ctx.ellipse(cx, by - rh, rw, rh, Math.sin(t*5)*0.15, 0, 7); ctx.fill();
+    const g2 = ctx.createLinearGradient(cx-rw, by-2*rh, cx+rw, by); g2.addColorStop(0,"#e0f7ff"); g2.addColorStop(0.5,"#5f8796"); g2.addColorStop(1,"#c9eef7");
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(cx, by - rh, rw-2, rh-2, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx-3, by-2*rh+4); ctx.lineTo(cx+2, by-rh); ctx.lineTo(cx-1, by-4); ctx.stroke();
+    ctx.fillStyle = "#0b252c"; ctx.fillRect(cx+1, by-rh-4, 2, 3); ctx.fillRect(cx+5, by-rh-4, 2, 3);
+    ctx.fillRect(cx+2, by-rh+3, 4, 1);
+  } else {
+    for (let i=0;i<w;i+=3) for (let j=0;j<h;j+=3) {
+      const dx = x+i, dy = y+j, edge = (i===0||j===0||i>=w-3);
+      if (edge && Math.random() < 0.3) continue;
+      ctx.fillStyle = Math.random() < 0.08 ? "#fff" : (Math.random() < 0.5 ? "#e11d48" : "#991b1b");
+      ctx.fillRect(dx + (Math.random()<0.1 ? (Math.random()*6-3)|0 : 0), dy, 3, 3);
+    }
+    if (Math.random() < 0.2) { ctx.fillStyle = "rgba(0,255,255,.6)"; ctx.fillRect(x-3, y + (Math.random()*h|0), w+6, 2); }
+    ctx.fillStyle = "#000"; ctx.fillRect(x+9, y+5, 3, 3); ctx.fillRect(x+14, y+5, 3, 3);
+    ctx.fillStyle = "#ffcc33"; ctx.fillRect(x+10, y+6, 1, 1); ctx.fillRect(x+15, y+6, 1, 1);
+  }
+  ctx.restore();
+}
 function drawWorld() {
   const lv = G.level; const S = SCALE*DPR;
   const viewW = VW/SCALE;
@@ -786,11 +1999,13 @@ function drawWorld() {
   const x0 = Math.max(0, Math.floor(cam/T)-1), x1 = Math.min(lv.w-1, Math.ceil((cam+viewW)/T)+1);
   // decoración
   lv.decor.forEach(d => { if (d.x<x0-2||d.x>x1+2) return; const px=d.x*T, gy=13*T;
+    if (lv.theme.under) { const c = lv.theme.rock; ctx.fillStyle=c[2]; ctx.beginPath(); ctx.moveTo(px,gy); ctx.lineTo(px+5,gy-10-d.kind*4); ctx.lineTo(px+10,gy); ctx.fill(); ctx.fillStyle=c[0]; ctx.beginPath(); ctx.moveTo(px+7,gy); ctx.lineTo(px+11,gy-6); ctx.lineTo(px+15,gy); ctx.fill(); return; }
     if (d.kind===0) { r(ctx,"#6d4520",px+6,gy-22,4,22); ctx.fillStyle="#2e7d32"; ctx.beginPath(); ctx.arc(px+8,gy-28,12,0,7); ctx.fill(); ctx.fillStyle="#43a047"; ctx.beginPath(); ctx.arc(px+5,gy-31,6,0,7); ctx.fill(); }
     else if (d.kind===1) { ctx.fillStyle="#388e3c"; ctx.beginPath(); ctx.arc(px+4,gy-4,6,0,7); ctx.arc(px+12,gy-6,8,0,7); ctx.arc(px+20,gy-4,6,0,7); ctx.fill(); }
     else { r(ctx,"#2e7d32",px+4,gy-6,1,6); r(ctx,"#2e7d32",px+10,gy-8,1,8); r(ctx,"#ff4081",px+3,gy-8,3,3); r(ctx,"#ffeb3b",px+9,gy-10,3,3); }
   });
   drawCrowd(lv, x0, x1);
+  drawStartArch();
   // cartel de inicio
   r(ctx,"#6d4520",1*T+4,10*T,3,3*T); r(ctx,"#f5deb3",1*T-6,10*T-6,24,12); r(ctx,"#6d4520",1*T-6,10*T-6,24,1);
   ctx.fillStyle="#3b2314"; ctx.font="bold 7px sans-serif"; ctx.textAlign="center"; ctx.fillText("N"+(G.levelIndex+1), 1*T+6, 10*T+2);
@@ -801,19 +2016,128 @@ function drawWorld() {
     let px = tx*T, py = ty*T;
     if (t==="Q"||t==="U") { const b = lv.blocks.find(b=>b.tx===tx&&b.ty===ty); if (b && b.bump>0) py -= Math.sin(b.bump*Math.PI)*5; }
     if (t==="B" && lv.brickBump && lv.brickBump.tx===tx && lv.brickBump.ty===ty) { lv.brickBump.t -= 0.08; py -= Math.max(0,Math.sin(lv.brickBump.t*Math.PI))*3; if (lv.brickBump.t<=0) lv.brickBump=null; }
-    const img = t==="G" ? ((ty>0 && lv.tiles[ty-1][tx]!=="G") ? TILE.groundTop : TILE.ground) : t==="B" ? TILE.brick : t==="S" ? TILE.stone : t==="H" ? TILE.hurdle : t==="R" ? TILE.ria : t==="W" ? (ty===13 ? TILE.waterTop[Math.floor(G.time*3)%4] : TILE.water) : t==="U" ? TILE.used : qf;
+    const cv = lv.theme.under ? caveTiles(lv.theme) : null;
+    const img = t==="G" ? (cv ? ((ty>0 && lv.tiles[ty-1][tx]!=="G") ? cv.top : cv.mid) : ((ty>0 && lv.tiles[ty-1][tx]!=="G") ? TILE.groundTop : TILE.ground)) : t==="B" ? TILE.brick : t==="S" ? TILE.stone : t==="H" ? TILE.hurdle : t==="R" ? TILE.ria : t==="W" ? (ty===13 ? TILE.waterTop[Math.floor(G.time*3)%4] : TILE.water) : t==="U" ? TILE.used : qf;
     ctx.drawImage(img, px, py);
   }
-  // meta
+  drawPlatforms(lv);
+  drawGels(lv);
   drawGoal(lv);
-  // jugador
+  drawMonster();
+  drawRival();
   drawPlayer();
-  // partículas
   G.particles.forEach(p => { ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,p.s,p.s); });
+  drawFloaters();
 }
 
+function drawPlatforms(lv) {
+  (lv.platforms||[]).forEach(p => {
+    const pos = platPos(p, G.time), x = pos.x, y = pos.y, w = pos.w, h = pos.h;
+    r(ctx, "#5a3a1a", x-1, y, w+2, h);
+    r(ctx, "#8b5a2b", x, y, w, Math.max(2, h-1));
+    r(ctx, "#c4a574", x, y, w, 3);
+    r(ctx, "#6d4c2b", x, y+h-2, w, 2);
+    const n = Math.max(2, Math.floor(w/10));
+    for (let i=1;i<n;i++) r(ctx, "#5a3a1a", x + i*(w/n), y+1, 1, h-2);
+    r(ctx, "#333", x+2, y+2, 2, 2); r(ctx, "#333", x+w-4, y+2, 2, 2);
+  });
+}
+function drawGels(lv) {
+  (lv.gels||[]).forEach((g,i) => {
+    if (g.taken) return;
+    const x = (g.tx+0.5)*T, y = (g.ty+0.5)*T + Math.sin(G.time*4+i)*3;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(210,28,36,.22)";
+    ctx.beginPath(); ctx.ellipse(0, 1.4, 7.4, 10.6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-3.15, -10.35);
+    ctx.lineTo(3.15, -10.35);
+    ctx.lineTo(2.95, -6.85);
+    ctx.lineTo(1.35, -6.85);
+    ctx.lineTo(1.2, -5.45);
+    ctx.quadraticCurveTo(1.45, -4.25, 3.05, -3.15);
+    ctx.quadraticCurveTo(6.55, -0.55, 6.7, 3.35);
+    ctx.quadraticCurveTo(6.65, 6.55, 3.15, 8.05);
+    ctx.quadraticCurveTo(0, 8.95, -3.15, 8.05);
+    ctx.quadraticCurveTo(-6.65, 6.55, -6.7, 3.35);
+    ctx.quadraticCurveTo(-6.55, -0.55, -3.05, -3.15);
+    ctx.quadraticCurveTo(-1.45, -4.25, -1.2, -5.45);
+    ctx.lineTo(-1.35, -6.85);
+    ctx.lineTo(-2.95, -6.85);
+    ctx.closePath();
+    ctx.fillStyle = "#e31b23";
+    ctx.fill();
+    ctx.strokeStyle = "#8f1016";
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-3.05, -10.3);
+    ctx.lineTo(3.05, -10.3);
+    ctx.lineTo(2.85, -6.88);
+    ctx.lineTo(-2.85, -6.88);
+    ctx.closePath();
+    ctx.fillStyle = "#b0141b";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.32)";
+    ctx.lineWidth = 0.42;
+    ctx.setLineDash([0.65, 0.5]);
+    ctx.beginPath(); ctx.moveTo(-2.55, -6.95); ctx.lineTo(2.55, -6.95); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(80,8,12,.5)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.moveTo(-6.35, 0.35); ctx.lineTo(-6.2, 6.15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6.35, 0.35); ctx.lineTo(6.2, 6.15); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.beginPath();
+    ctx.moveTo(-5.55, -1.85);
+    ctx.quadraticCurveTo(-1.2, -4.75, 5.15, -2.55);
+    ctx.quadraticCurveTo(2.15, -1.85, 0.35, -0.55);
+    ctx.quadraticCurveTo(-2.35, 0.85, -5.15, 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(130,12,18,.22)";
+    ctx.beginPath();
+    ctx.moveTo(-5.4, 1.15);
+    ctx.quadraticCurveTo(-0.6, 2.85, 5.7, 1.85);
+    ctx.quadraticCurveTo(1.8, 3.55, -4.85, 2.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.font = "bold 6.4px sans-serif";
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(90,8,14,.9)";
+    ctx.strokeText("\u00a1GO!", 0, 2.55);
+    ctx.fillStyle = "#fffaf5";
+    ctx.fillText("\u00a1GO!", 0, 2.55);
+    ctx.restore();
+  });
+}
+function drawRival() {
+  const lv = G.level; if (!lv || !lv.rival) return;
+  let spr = SPR_R.idle;
+  if (!R.finished && Math.abs(R.vx) > 5) spr = (Math.floor(R.anim)%2) ? SPR_R.run1 : SPR_R.run2;
+  const px = Math.round(R.x) - 1, py = Math.round(R.y);
+  ctx.save();
+  if (R.face < 0) { ctx.translate(px+12, py); ctx.scale(-1,1); ctx.drawImage(spr,0,0); }
+  else ctx.drawImage(spr, px, py);
+  ctx.restore();
+  const lx = R.x + R.w/2, ly = R.y - 8;
+  r(ctx, "rgba(13,71,161,.88)", lx-14, ly-6, 28, 9);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 7px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("RIVAL", lx, ly-1); ctx.textBaseline = "alphabetic";
+}
+function drawFloaters() {
+  (G.floaters||[]).forEach(f => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
+    ctx.fillStyle = f.color; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1;
+  });
+}
 function drawGoal(lv) {
-  const gx = lv.goal*T, unlocked = lv.answered >= lv.blocks.length;
+  const gx = lv.goal*T, unlocked = metaUnlocked();
   const lx = gx, rx = gx + 3*T, topY = 6*T;
   r(ctx,"#e0e0e0",lx,topY,4,13*T-topY); r(ctx,"#e0e0e0",rx,topY,4,13*T-topY);
   r(ctx,"#9e9e9e",lx+3,topY,1,13*T-topY); r(ctx,"#9e9e9e",rx+3,topY,1,13*T-topY);
@@ -890,11 +2214,25 @@ function frame(now) {
 /* ---------- Controles ---------- */
 const KEYMAP = { ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right", ArrowUp:"jump", KeyW:"jump", Space:"jump", KeyZ:"jump" };
 addEventListener("keydown", e => {
+  if (G.state === "menu") {
+    if (e.code === "Escape") {
+      e.preventDefault();
+      if (G.menuSection !== "home") renderGameMenu("home");
+      else closeGameMenu();
+    }
+    return;
+  }
+  if (G.state === "clave") {
+    if (e.code === "Escape") { e.preventDefault(); cancelSkipLock(); }
+    else if (e.code === "Enter" || e.code === "NumpadEnter") { e.preventDefault(); submitSkipLock(); }
+    return;
+  }
   if (G.state === "modal" && $("mAsk") && !$("mAsk").classList.contains("hidden")) {
     if (e.code==="KeyS") { answer(true); return; } if (e.code==="KeyN") { answer(false); return; }
   }
+  if (e.code === "KeyE" && G.state === "play" && M.active) { e.preventDefault(); faceMonster(); return; }
   const k = KEYMAP[e.code]; if (!k) return;
-  if (G.state === "play" || G.state === "finishing") e.preventDefault();
+  if (G.state === "play" || G.state === "finishing" || G.state === "countdown") e.preventDefault();
   else return;
   if (k==="jump" && !keys.jump) P.jumpBuf = 0.12;
   keys[k] = true;
@@ -920,7 +2258,58 @@ $("bFull").addEventListener("click", () => {
 document.addEventListener("touchmove", e => { if (!e.target.closest(".card")) e.preventDefault(); }, {passive:false});
 
 window.__game.startLevel = startLevel;
-resize(); showTitle(); requestAnimationFrame(frame);
+window.__game.spawnMonster = spawnMonster;
+window.__game.showSuperado = showSuperado;
+window.__game.showSecondPlace = showSecondPlace;
+window.__game.tryAdvance = tryAdvance;
+window.__game.openSkipLock = openSkipLock;
+window.__game.cancelSkipLock = cancelSkipLock;
+window.__game.submitSkipLock = submitSkipLock;
+window.__game.metaUnlocked = metaUnlocked;
+window.__game.retryCurrentLevel = retryCurrentLevel;
+window.__game.bankLevelPoints = bankLevelPoints;
+window.__game.LEVEL_SPECS = LEVEL_SPECS;
+window.__game.showMenuBtn = showMenuBtn;
+window.__game.layoutMenuButton = layoutMenuButton;
+window.__game.openGameMenu = openGameMenu;
+window.__game.closeGameMenu = closeGameMenu;
+window.__game.confirmQuitToTitle = confirmQuitToTitle;
+window.__game.renderGameMenu = renderGameMenu;
+window.__game.handleGameMenuAction = handleGameMenuAction;
+window.__game.savedScoreTotal = savedScoreTotal;
+window.__game.showFinal = showFinal;
+window.__game.fmtPts = fmtPts;
+$("bSkip").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  openSkipLock();
+});
+$("bMenu").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  if (G.state === "menu") closeGameMenu();
+  else openGameMenu();
+});
+$("gameMenu").addEventListener("click", e => {
+  const t = e.target.closest("[data-menu]");
+  if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  handleGameMenuAction(t.getAttribute("data-menu"));
+});
+$("skipLockOk").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  submitSkipLock();
+});
+$("skipLockForm").addEventListener("submit", e => {
+  e.preventDefault(); e.stopPropagation();
+  submitSkipLock();
+});
+$("skipLockCancel").addEventListener("click", e => {
+  e.preventDefault(); e.stopPropagation();
+  cancelSkipLock();
+});
+$("skipLock").addEventListener("click", e => {
+  if (e.target === $("skipLock")) cancelSkipLock();
+});
+attachMenuLayout(); resize(); showTitle(); requestAnimationFrame(frame);
 })();
 </script>
 </body>
